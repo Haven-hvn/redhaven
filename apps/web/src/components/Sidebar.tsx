@@ -119,9 +119,22 @@ export function AboutSubreddit({ sub, submissions }: { sub: ResolvedBoard; submi
               {error && <span className="error"> {error}</span>}
             </p>
           )
+        ) : me.isError ? (
+          <p>
+            could not verify your {token} balance.{' '}
+            <button type="button" disabled={me.isFetching} onClick={() => void me.recheck()}>
+              {me.isFetching ? 'checking…' : 'check again'}
+            </button>
+            <br />
+            <span className="error">{me.error instanceof Error ? me.error.message : 'RPC error'}</span>
+          </p>
         ) : (
           <p>
-            you hold {fmtTokenAmount(me.data?.balance ?? 0n, decimals)} of {fmtTokenAmount(gate.threshold, decimals)} {token}. Until then you can read the public parts and nothing else.
+            you hold {fmtTokenAmount(me.data?.balance ?? 0n, decimals)} of {fmtTokenAmount(gate.threshold, decimals)} {token}.{' '}
+            <button type="button" disabled={me.isFetching} onClick={() => void me.recheck()}>
+              {me.isFetching ? 'checking…' : 'check again'}
+            </button>{' '}
+            Until then you can read the public parts and nothing else.
           </p>
         )}
         <p className="muted small">

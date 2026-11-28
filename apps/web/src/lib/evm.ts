@@ -8,7 +8,7 @@
  * before asking the canister for a receipt) and community mutes in filters.
  */
 
-import { BALANCE_OF_ABI, MembershipCache, type BoardGate } from '@fairhaven/board-core'
+import { BALANCE_OF_ABI, MembershipCache, VARIANT_TO_EIP155, type BoardGate } from '@fairhaven/board-core'
 import { env } from './env'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,9 +44,27 @@ const memberStore = {
   write(key: string, balance: string, at: number) {
     try { localStorage.setItem(`rh:member:${key}`, JSON.stringify({ balance, at })) } catch { /* private mode */ }
   },
+  delete(key: string) {
+    try { localStorage.removeItem(`rh:member:${key}`) } catch { /* private mode */ }
+  },
+  clear() {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i)
+        if (k?.startsWith('rh:member:')) localStorage.removeItem(k)
+      }
+    } catch { /* private mode */ }
+  },
 }
 
 export const membership = new MembershipCache({ balanceOf, balancesOf }, { store: memberStore })
+
+/** Clears both in-memory and localStorage balance caches so a manual recheck hits RPC. */
+export function invalidateMyBalance(gate: BoardGate, owner: string): void {
+  membership.invalidate(gate, owner)
+  const key = `${VARIANT_TO_EIP155[gate.chain]}:${gate.tokenAddress}:${owner.toLowerCase()}`
+  memberStore.delete(key)
+}
 
 export interface TokenIdentity {
   symbol?: string

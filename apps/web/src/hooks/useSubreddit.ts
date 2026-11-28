@@ -41,7 +41,7 @@ import {
 import { arkivStore, watchEntities } from '@/lib/arkiv'
 import { isBoardRow, keyTouchesSubmission, openSubmissionOf, rowsIncludeDef, rowsTouchSubmission, type OpenSubmission } from '@/lib/watch'
 import { liveBoardBySlug } from '@/lib/subreddit'
-import { membership } from '@/lib/evm'
+import { invalidateMyBalance, membership } from '@/lib/evm'
 import { clockNow, verifyAuthors } from '@/lib/receipt'
 import { hasUnlocked, openSealedText, parseGateJson, restoreFromOsBridge, restoreVetKey, unlock, type WalletClientLike } from '@/lib/aol'
 import { persistedCount } from '@/lib/persist'
@@ -270,7 +270,7 @@ export function useSubmission(sub: ResolvedBoard | null | undefined, rootKey: st
 
 export function useMyMembership(gate: BoardGate | undefined) {
   const { address } = useAccount()
-  return useQuery({
+  const q = useQuery({
     queryKey: ['me', gate?.chain, gate?.tokenAddress, gate?.threshold.toString(), address],
     queryFn: async () => {
       if (!gate || !address) return { balance: 0n, member: false }
@@ -280,6 +280,11 @@ export function useMyMembership(gate: BoardGate | undefined) {
     enabled: !!gate && !!address,
     staleTime: 60_000,
   })
+  const recheck = useCallback(() => {
+    if (gate && address) invalidateMyBalance(gate, address)
+    return q.refetch()
+  }, [gate, address, q])
+  return { ...q, recheck }
 }
 
 export function useUnlock(gate: BoardGate | undefined) {
