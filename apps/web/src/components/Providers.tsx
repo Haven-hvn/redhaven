@@ -1,7 +1,7 @@
 'use client'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cookieToInitialState, WagmiProvider, useAccount, type Config } from 'wagmi'
 import { connect, disconnect, getConnection } from '@wagmi/core'
 import { injected } from '@wagmi/connectors'
@@ -58,9 +58,9 @@ function HavenOsBridgeSync() {
       if (welcome.wallet.address && !welcome.wallet.watchOnly) {
         await syncWallet(welcome.wallet.address)
       }
-      if (welcome.unlockedGates.length > 0) {
-        useSession.getState().bumpUnlock()
-      }
+      // Always bump once the bridge handshake completes so mounted hooks
+      // re-run restoreFromOsBridge() now that bridge.connectedToHost is true.
+      useSession.getState().bumpUnlock()
 
       unsubAccounts = bridge.onEvent('accountsChanged', (accounts) => {
         const list = Array.isArray(accounts) ? accounts : []
@@ -81,15 +81,24 @@ function HavenOsBridgeSync() {
   return null
 }
 
-/** Drop every decrypted byte and in-memory key when the wallet goes away or changes. */
+/** Drop every decrypted byte and in-memory key when the wallet disconnects or switches accounts. */
 function SecurityCleanup() {
   const { address, isConnected } = useAccount()
+  const prevRef = useRef<{ connected: boolean; address: string | undefined }>({
+    connected: false,
+    address: undefined,
+  })
   useEffect(() => {
-    if (!isConnected) {
+    const prev = prevRef.current
+    const norm = address?.toLowerCase()
+    const disconnected = prev.connected && !isConnected
+    const switched = prev.connected && isConnected && prev.address !== undefined && norm !== prev.address
+    if (disconnected || switched) {
       forgetKeys()
       clearOpened()
       forgetLiveSessions()
     }
+    prevRef.current = { connected: isConnected, address: norm }
   }, [isConnected, address])
   return null
 }
