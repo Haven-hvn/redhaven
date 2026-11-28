@@ -5,7 +5,7 @@ import { useAccount } from 'wagmi'
 import { ENUM_TO_MIME, type MediaField, type ThreadRecord } from '@fairhaven/board-core'
 import { anyInFlight, canAutoOpen, canOpenNow, foreignHref, getOpened, locatorOf, mediaKind, openMedia, phaseLabel, type MediaPhase, type OpenedMedia } from '@/lib/media'
 import { formatBytes } from '@/lib/post'
-import { parseGateJson, restoreVetKey } from '@/lib/aol'
+import { parseGateJson, restoreFromOsBridge, restoreVetKey } from '@/lib/aol'
 import { useSession } from '@/store/session'
 import { FrostText } from './Frost'
 import { env } from '@/lib/env'
@@ -48,13 +48,14 @@ export function MediaView({ thread, media }: { thread: ThreadRecord; media: Medi
       return () => clearInterval(id)
     }
     if (st.s === 'idle' && canOpenNow(thread, media) && canAutoOpen(media)) start()
-    // Reload path for sealed media: restore a wrapped unlock for this
-    // record's epoch, then the version bump re-runs this effect.
-    if (st.s === 'idle' && sealed && gate?.version === 3 && gate.epoch !== undefined && address && !canOpenNow(thread, media)) {
-      void restoreVetKey(gate.gate, gate.epoch, address).then((ok) => { if (ok) bumpUnlock() })
+    // Reload path for sealed media: restore from Haven OS shared keyring
+    // (or device-local wrapped key when connected), then bump to re-run.
+    if (st.s === 'idle' && sealed && gate?.version === 3 && gate.epoch !== undefined && !canOpenNow(thread, media)) {
+      const restore = address ? restoreVetKey(gate.gate, gate.epoch, address) : restoreFromOsBridge(gate.gate, gate.epoch)
+      void restore.then((ok) => { if (ok) bumpUnlock() })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locator, version])
+  }, [locator, version, address])
 
   if (st.s === 'open') return <Opened media={st.media} kind={kind} {...(media.name !== undefined ? { name: media.name } : {})} size={media.size} />
   if (foreign) return <FrostText sealedBytes={Math.min(media.size, 4096)} state="foreign" gate={thread.gate} reason={`protocol v${gate?.version ?? '?'}`} foreignHref={foreignHref(thread)} />

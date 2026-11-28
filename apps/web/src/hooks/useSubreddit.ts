@@ -352,9 +352,10 @@ export function useOpenText(rec: ThreadRecord | PostRecord | undefined, gate: Bo
       if (!g) return setSt({ state: 'failed', reason: 'unreadable gate' })
       if (g.version !== 3 || g.epoch === undefined) return setSt({ state: 'foreign', reason: `sealed with protocol v${g.version}` })
       if (!gate || !hasUnlocked(g.gate, g.epoch)) {
-        // Maybe this device unlocked it in an earlier session: restore the
-        // wrapped key (no signature, no canister call), then re-run via bump.
-        if (address) void restoreVetKey(g.gate, g.epoch, address).then((ok) => { if (ok && !cancelled) bump() })
+        // Check the Haven OS shared keyring first (no wallet connection needed),
+        // then any device-local wrapped key when connected.
+        const restore = address ? restoreVetKey(g.gate, g.epoch, address) : restoreFromOsBridge(g.gate, g.epoch)
+        void restore.then((ok) => { if (ok && !cancelled) bump() })
         return setSt({ state: 'locked', epoch: g.epoch })
       }
       setSt({ state: 'unlocking' })
@@ -369,7 +370,7 @@ export function useOpenText(rec: ThreadRecord | PostRecord | undefined, gate: Bo
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rec?.key, rec?.payload, gate?.tokenAddress, version])
+  }, [rec?.key, rec?.payload, gate?.tokenAddress, version, address])
   return st
 }
 
