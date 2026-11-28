@@ -279,19 +279,12 @@ export function openMedia(thread: ThreadRecord, m: MediaField): MediaTask {
       plain = await tryOpen(sealed)
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') throw e
-      // Resolved-URL bytes can fail the GCM open (bad Range resume, CDN
-      // artifact): one retry via the validating StorageManager download.
-      try {
-        sealedCache.delete(locator)
-        void osMediaCacheDelete(pieceKey)
-        const fresh = await fetchSealed(thread, m.piece!, m.size, emit, ctl.signal, true, m.name)
-        sealedCache.set(locator, fresh)
-        void osMediaCachePut(pieceKey, fresh, { mimeType: mime, encrypted: true })
-        plain = await tryOpen(fresh)
-      } catch (e2) {
-        if (e2 instanceof DOMException && e2.name === 'AbortError') throw e2
-        throw new Error(`opening failed (${describeError(e)}); retry failed (${describeError(e2)})`)
-      }
+      // Drop cached sealed bytes so the next manual retry re-fetches cleanly,
+      // and surface the actual decryption error instead of masking it behind
+      // a throwaway-account StorageManager fallback.
+      sealedCache.delete(locator)
+      void osMediaCacheDelete(pieceKey)
+      throw new Error(`opening failed: ${describeError(e)}`)
     }
     return remember(locator, plain, mime)
   })().finally(() => tasks.delete(locator))
