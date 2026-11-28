@@ -58,7 +58,17 @@ export function MediaView({ thread, media }: { thread: ThreadRecord; media: Medi
 
   if (st.s === 'open') return <Opened media={st.media} kind={kind} {...(media.name !== undefined ? { name: media.name } : {})} size={media.size} />
   if (foreign) return <FrostText sealedBytes={Math.min(media.size, 4096)} state="foreign" gate={thread.gate} reason={`protocol v${gate?.version ?? '?'}`} foreignHref={foreignHref(thread)} />
-  if (st.s === 'failed') return <FrostText sealedBytes={2048} state="failed" gate={thread.gate} reason={st.reason} />
+  if (st.s === 'failed') {
+    if (canOpenNow(thread, media)) {
+      return (
+        <div className="media-wait">
+          <span className="kind">{kind}</span> · <span className="error">could not open: {st.reason}</span> ·{' '}
+          <a href="#" onClick={(e) => { e.preventDefault(); start() }}>retry</a>
+        </div>
+      )
+    }
+    return <FrostText sealedBytes={2048} state="failed" gate={thread.gate} reason={st.reason} />
+  }
   if (st.s === 'busy') {
     return (
       <div className="media-wait">
@@ -67,7 +77,19 @@ export function MediaView({ thread, media }: { thread: ThreadRecord; media: Medi
       </div>
     )
   }
-  if (sealed) return <FrostText sealedBytes={Math.min(media.size, 4096)} state="locked" gate={thread.gate} />
+  if (sealed) {
+    if (canOpenNow(thread, media)) {
+      return (
+        <div className="media-wait">
+          <span className="kind">{kind}</span> · {media.name ?? mime} · {formatBytes(media.size)} ·{' '}
+          <a href="#" onClick={(e) => { e.preventDefault(); start() }}>
+            {kind === 'video' || kind === 'audio' ? 'play' : 'open'}
+          </a>
+        </div>
+      )
+    }
+    return <FrostText sealedBytes={Math.min(media.size, 4096)} state="locked" gate={thread.gate} />
+  }
   // Clear media without a gateway: link out rather than leak the reader's IP to a default gateway.
   if (!env.ipfsGateway) {
     return (

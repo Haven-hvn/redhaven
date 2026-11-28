@@ -290,7 +290,7 @@ export function openMedia(thread: ThreadRecord, m: MediaField): MediaTask {
         plain = await tryOpen(fresh)
       } catch (e2) {
         if (e2 instanceof DOMException && e2.name === 'AbortError') throw e2
-        throw new Error(`opening failed: ${describeError(e2)}`)
+        throw new Error(`opening failed (${describeError(e)}); retry failed (${describeError(e2)})`)
       }
     }
     return remember(locator, plain, mime)
