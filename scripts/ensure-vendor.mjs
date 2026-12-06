@@ -85,7 +85,7 @@ for (const t of targets) {
     const core = join(dir, 'packages', 'board-core')
     // viem is a required peer of @arkiv-network/sdk 1.x and a board-core dep;
     // an install predating it leaves the SDK's viem imports unresolvable.
-    if (!existsSync(join(core, 'node_modules', '@noble')) || !existsSync(join(core, 'node_modules', 'viem'))) {
+    if (!existsSync(join(core, 'node_modules', '@noble')) || !existsSync(join(core, 'node_modules', 'viem')) || !existsSync(join(core, 'node_modules', 'filecoin-encryption-envelope'))) {
       console.log('redhaven: installing @fairhaven/board-core dependencies')
       execSync('npm install --no-audit --no-fund --no-package-lock --ignore-scripts --omit=dev --legacy-peer-deps', { cwd: core, stdio: 'inherit' })
     }

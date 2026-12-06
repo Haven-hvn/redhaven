@@ -7,7 +7,7 @@
  * SDK so all Haven clients sign the identical message.
  */
 
-import { CHAIN_VARIANTS, decodeTextPlain, encodeTextPlain, freshAesKey, fromBase64, gateCidForText, openAny, sealFramed, sha256Hex, toBase64, type BoardGate, type BoardPayload, type ChainVariant } from '@fairhaven/board-core'
+import { CHAIN_VARIANTS, decodeTextPlain, deriveFeeKid, encodeTextPlain, freshAesKey, fromBase64, gateCidForText, openAny, sealFee, sha256Hex, toBase64, type BoardGate, type BoardPayload, type ChainVariant } from '@fairhaven/board-core'
 import { env } from './env'
 import { voteDb } from './votes/db'
 import { unwrapSecret, wrapSecret } from './votes/keystore'
@@ -409,9 +409,10 @@ export async function sealPostParts(gate: BoardGate, text: string, sealText: boo
   const sdk = await import('haven-aol')
   const vetkeys = await import('@icp-sdk/vetkeys')
   const aesKey = freshAesKey()
-  const textBytes = sealText ? await sealFramed(encodeTextPlain(text), aesKey) : new TextEncoder().encode(text)
-  const mediaBytes = media ? (sealMedia ? await sealFramed(media, aesKey) : media) : undefined
   const derivationInput = await sdk.computeDerivationInputV3(gate.chain, gate.tokenAddress, gate.threshold, epoch)
+  const kid = await deriveFeeKid(derivationInput)
+  const textBytes = sealText ? await sealFee(encodeTextPlain(text), aesKey, { kid }) : new TextEncoder().encode(text)
+  const mediaBytes = media ? (sealMedia ? await sealFee(media, aesKey, { kid }) : media) : undefined
   const dpk = (await derivedPublicKey()) as Parameters<typeof vetkeys.IbeCiphertext.encrypt>[0]
   const identity = vetkeys.IbeIdentity.fromBytes(derivationInput)
   const ct = vetkeys.IbeCiphertext.encrypt(dpk, identity, aesKey, vetkeys.IbeSeed.random())
