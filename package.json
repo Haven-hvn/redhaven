@@ -1,5 +1,6 @@
 {
   "name": "redhaven-workspace",
+  "description": "Forums — the same shared posts sorted by votes into topics you can subscribe to.",
   "private": true,
   "type": "module",
   "license": "MIT",
