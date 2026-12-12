@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useAccount, useDisconnect } from 'wagmi'
 import { useMounted } from '@/hooks/useMounted'
 import { useSession } from '@/store/session'
@@ -16,12 +17,13 @@ export function Header({ current }: { current?: string }) {
   const { disconnect } = useDisconnect()
   const subs = useSession((s) => s.subscriptions)
   const [walletNotice, setWalletNotice] = useState(false)
+  const pathname = usePathname()
 
   return (
     <div id="header">
       <div id="sr-header-area">
         <ul className="sr-bar">
-          <li><Link href="/" className={current === undefined ? 'selected' : ''}>front</Link></li>
+          <li><Link href="/" className={current === undefined ? 'selected' : ''} aria-current={current === undefined ? 'page' : undefined}>front</Link></li>
           <li>-</li>
           <li><Link href="/subreddits/">all subreddits</Link></li>
           <li>-</li>
@@ -29,7 +31,7 @@ export function Header({ current }: { current?: string }) {
           {mounted && subs.length > 0 && <li className="sep">|</li>}
           {mounted && subs.map((s) => (
             <li key={s}>
-              <Link href={subredditPath(s)} className={current === s ? 'selected' : ''}>{s}</Link>
+              <Link href={subredditPath(s)} className={current === s ? 'selected' : ''} aria-current={current === s ? 'page' : undefined}>{s}</Link>
             </li>
           ))}
         </ul>
@@ -46,8 +48,8 @@ export function Header({ current }: { current?: string }) {
           </span>
         )}
         <ul className="tabmenu-top">
-          <li><Link href="/subreddits/">subreddits</Link></li>
-          <li><Link href="/prefs/">preferences</Link></li>
+          <li><Link href="/subreddits/" aria-current={pathname?.startsWith('/subreddits') ? 'page' : undefined}>subreddits</Link></li>
+          <li><Link href="/prefs/" aria-current={pathname?.startsWith('/prefs') ? 'page' : undefined}>preferences</Link></li>
         </ul>
       </div>
       <div id="header-bottom-right">
