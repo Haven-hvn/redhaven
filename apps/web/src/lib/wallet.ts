@@ -32,7 +32,7 @@ export const modal = env.walletConnectProjectId
       adapters: [wagmiAdapter as never],
       projectId: env.walletConnectProjectId,
       networks,
-      metadata: { name: 'redhaven', description: 'Token-gated boards on the Haven protocol, the 2008 way.', url: env.appUrl, icons: [] },
+      metadata: { name: 'Forums', description: 'Locked topic boards, the 2008 way.', url: env.appUrl, icons: [] },
       themeMode: 'light',
       features: { analytics: false },
     })

@@ -40,7 +40,7 @@ function release(): void {
 
 function limitError(): RateLimitError {
   const waitS = Math.max(1, Math.ceil((cooldownUntil - Date.now()) / 1000))
-  return new RateLimitError('Arkiv rate limit reached (anonymous tier)', { retryAfterS: waitS, resetsAt: cooldownUntil || Date.now() + 60_000, ...(lastQuotaPercent !== undefined ? { quotaUsedPercent: lastQuotaPercent } : {}) })
+  return new RateLimitError('The file shelf is busy right now', { retryAfterS: waitS, resetsAt: cooldownUntil || Date.now() + 60_000, ...(lastQuotaPercent !== undefined ? { quotaUsedPercent: lastQuotaPercent } : {}) })
 }
 
 function noteResponse(status: number, headers: Headers): void {

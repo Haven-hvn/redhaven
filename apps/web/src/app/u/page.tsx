@@ -75,7 +75,7 @@ function User() {
             return (
               <li key={p.key}>
                 {root && sub ? <Link href={commentsPath(sub.ref.slug, root.key, p.key)}>on “{root.subject}”</Link> : <span>on an expired submission</span>}{' '}
-                <span className="muted">{sub ? <>in <Link href={subredditPath(sub.ref.slug)}>r/{sub.ref.slug}</Link> · </> : null}{timeAgo(blockUnix(p.createdAt, clock))}{p.sealed ? ' · sealed' : ''}</span>
+                <span className="muted">{sub ? <>in <Link href={subredditPath(sub.ref.slug)}>r/{sub.ref.slug}</Link> · </> : null}{timeAgo(blockUnix(p.createdAt, clock))}{p.sealed ? ' · locked' : ''}</span>
               </li>
             )
           })}

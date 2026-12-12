@@ -113,7 +113,7 @@ export function AboutSubreddit({ sub, submissions }: { sub: ResolvedBoard; submi
           ) : (
             <p>
               you hold {fmtTokenAmount(me.data.balance, decimals)} {token}.{' '}
-              <button type="button" onClick={() => void unlock()} disabled={!canUnlock || !!busy}>{busy ?? 'unlock sealed content (30 days)'}</button>
+              <button type="button" onClick={() => void unlock()} disabled={!canUnlock || !!busy}>{busy ?? 'unlock locked posts (30 days)'}</button>
               <br />
               <span className="muted">one signature per month, no gas. Votes need one more signature per week.</span>
               {error && <span className="error"> {error}</span>}

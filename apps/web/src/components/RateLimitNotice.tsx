@@ -11,5 +11,5 @@ export function RateLimitNotice({ error }: { error: unknown }) {
       </div>
     )
   }
-  return <div className="infobar" role="alert">Could not reach Arkiv: {error instanceof Error ? error.message : String(error)}</div>
+  return <div className="infobar" role="alert">Could not reach the file shelf: {error instanceof Error ? error.message : String(error)}</div>
 }

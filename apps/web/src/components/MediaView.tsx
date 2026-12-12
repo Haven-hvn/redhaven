@@ -155,5 +155,5 @@ export function Thumbnail({ thread }: { thread: ThreadRecord }) {
   if (!media) return <span className="thumbnail self" aria-hidden />
   const kind = mediaKind(media.mime)
   if (url) return <span className="thumbnail" style={{ backgroundImage: `url(${url})` }} role="img" aria-label={media.name ?? 'image'} />
-  return <span className={`thumbnail ${media.piece ? 'sealed' : ''}`} title={media.piece ? 'sealed media' : kind}>{kind}</span>
+  return <span className={`thumbnail ${media.piece ? 'sealed' : ''}`} title={media.piece ? 'locked media' : kind}>{kind}</span>
 }

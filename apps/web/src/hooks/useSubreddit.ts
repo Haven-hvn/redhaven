@@ -350,7 +350,7 @@ export function useOpenText(rec: ThreadRecord | PostRecord | undefined, gate: Bo
       if (!gateJson) return setSt({ state: 'failed', reason: 'no gate' })
       const g = parseGateJson(gateJson)
       if (!g) return setSt({ state: 'failed', reason: 'unreadable gate' })
-      if (g.version !== 3 || g.epoch === undefined) return setSt({ state: 'foreign', reason: `sealed with protocol v${g.version}` })
+      if (g.version !== 3 || g.epoch === undefined) return setSt({ state: 'foreign', reason: `locked with an older lock format` })
       if (!gate || !hasUnlocked(g.gate, g.epoch)) {
         // Check the Haven OS shared keyring first (no wallet connection needed),
         // then any device-local wrapped key when connected.
