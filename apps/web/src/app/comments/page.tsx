@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAccount, useWalletClient } from 'wagmi'
@@ -107,14 +107,16 @@ function Submission({ root, sr, clock, onDeleted }: { root: import('@fairhaven/b
   const created = blockUnix(root.createdAt, clock)
   const media = root.payload?.media
   const sealedLen = root.payload && 'sealed' in root.payload.text ? Math.floor((root.payload.text.sealed.length * 3) / 4) : 256
+  const [delError, setDelError] = useState<string | null>(null)
   const del = async () => {
     if (!wallet) return
     if (!confirm('Delete this submission? Only you can; it is removed for everyone, comments expire with it.')) return
+    setDelError(null)
     try {
       await deleteRecord(wallet as never, root.key)
       onDeleted()
     } catch (e) {
-      alert(e instanceof Error ? e.message : String(e))
+      setDelError(e instanceof Error ? e.message : String(e))
     }
   }
   const hasText = root.source === 'board' && ((open.state === 'clear' || open.state === 'open') ? open.text.trim() !== '' : (root.sealed & 1) !== 0)
@@ -139,7 +141,7 @@ function Submission({ root, sr, clock, onDeleted }: { root: import('@fairhaven/b
         <ul className="flat-list buttons">
           <ShareLink path={commentsPath(sr.ref.slug, root.key)} title={root.subject} />
           <HideMenu owner={root.owner} gate={sr.ref.gate} />
-          {you && wallet && root.source === 'board' && <li><a href="#" onClick={(e) => { e.preventDefault(); void del() }}>delete</a></li>}
+          {you && wallet && root.source === 'board' && <li><a href="#" onClick={(e) => { e.preventDefault(); void del() }}>delete</a>{delError && <span className="error" role="alert"> {delError}</span>}</li>}
         </ul>
       </div>
     </div>

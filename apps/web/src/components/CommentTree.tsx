@@ -85,6 +85,7 @@ function CommentView({ node, p }: { node: CommentNode<Node>; p: CommentTreeProps
   const [replying, setReplying] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [delError, setDelError] = useState<string | null>(null)
   const open = useOpenText(post, p.sub.ref.gate)
   const you = !!address && address.toLowerCase() === post.owner
   const created = node.item.createdUnix
@@ -107,11 +108,12 @@ function CommentView({ node, p }: { node: CommentNode<Node>; p: CommentTreeProps
     if (!wallet || deleting) return
     if (!confirm('Delete this comment? Only you can; it is removed for everyone.')) return
     setDeleting(true)
+    setDelError(null)
     try {
       await deleteRecord(wallet as never, post.key)
       p.onChanged()
     } catch (e) {
-      alert(e instanceof Error ? e.message : String(e))
+      setDelError(e instanceof Error ? e.message : String(e))
     } finally {
       setDeleting(false)
     }
@@ -142,7 +144,7 @@ function CommentView({ node, p }: { node: CommentNode<Node>; p: CommentTreeProps
               <ShareLink path={commentsPath(p.sub.ref.slug, p.root.key, post.key)} title="comment" />
               <li><a href="#" onClick={(e) => { e.preventDefault(); setReplying(!replying) }}>reply</a></li>
               <HideMenu owner={post.owner} gate={p.sub.ref.gate} />
-              {you && wallet && <li><a href="#" onClick={(e) => { e.preventDefault(); void del() }}>{deleting ? 'deleting…' : 'delete'}</a></li>}
+              {you && wallet && <li><a href="#" onClick={(e) => { e.preventDefault(); void del() }}>{deleting ? 'deleting…' : 'delete'}</a>{delError && <span className="error" role="alert"> {delError}</span>}</li>}
             </ul>
             {replying && <CommentForm sub={p.sub} root={p.root} parent={post.key} {...(p.currentBlock !== undefined ? { currentBlock: p.currentBlock } : {})} onDone={() => { setReplying(false); p.onChanged() }} onCancel={() => setReplying(false)} />}
           </>

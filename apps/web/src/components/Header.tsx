@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { useAccount, useDisconnect } from 'wagmi'
 import { useMounted } from '@/hooks/useMounted'
@@ -14,6 +15,7 @@ export function Header({ current }: { current?: string }) {
   const { address, isConnected } = useAccount()
   const { disconnect } = useDisconnect()
   const subs = useSession((s) => s.subscriptions)
+  const [walletNotice, setWalletNotice] = useState(false)
 
   return (
     <div id="header">
@@ -62,9 +64,10 @@ export function Header({ current }: { current?: string }) {
         ) : (
           <span className="user">
             Want to vote or post?{' '}
-            <a href="#" onClick={(e) => { e.preventDefault(); modal ? modal.open() : alert('No WalletConnect project id configured (NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID).') }}>
+            <a href="#" onClick={(e) => { e.preventDefault(); modal ? modal.open() : setWalletNotice(true) }}>
               connect wallet
             </a>
+            {walletNotice && <span className="error" role="alert"> Wallet connection isn\'t available here right now — please try again later.</span>}
           </span>
         )}
       </div>
