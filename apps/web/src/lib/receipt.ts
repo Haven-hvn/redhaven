@@ -214,7 +214,7 @@ export async function ensureReceipt(wallet: WalletClientLike, gate: string, onPr
   }
   const fields = { holder, gate, epoch: currentEpoch(), nonce: randomAttestNonce(), eip712ChainId: env.eip712ChainId, verifyingContract: env.eip712VerifyingContract }
   const typed = attestRequestTypedData(fields)
-  onProgress?.('sign once to prove membership here for 30 days (no gas)…')
+  onProgress?.('sign once to prove you\'re a member here (no gas)…')
   let sigHex: string
   try {
     sigHex = (await signTypedDataOnChain(wallet, {
@@ -229,7 +229,7 @@ export async function ensureReceipt(wallet: WalletClientLike, gate: string, onPr
   if (!/^[0-9a-f]{130}$/.test(sigHex)) throw new Error('wallet returned a signature that is not 65 bytes')
   const sig = hexToBytes(sigHex)
   if (sig[64] === 0 || sig[64] === 1) sig[64] = (sig[64] as number) + 27
-  onProgress?.('the canister is checking your balance…')
+  onProgress?.('checking your token balance…')
   const out = await (await canister()).attestHolding(attestHoldingRequest(fields, sig))
   if ('err' in out) throw new Error(describeAttestError(out.err))
   const receipt = receiptFromAttestation(fields, out.ok)

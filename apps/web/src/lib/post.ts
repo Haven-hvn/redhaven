@@ -35,12 +35,12 @@ export type ProgressFn = (p: WriteProgress) => void
 export function writeProgressLabel(p: WriteProgress): string {
   switch (p.stage) {
     case 'preparing': return 'preparing…'
-    case 'attesting': return p.note ?? 'proving membership (one signature per month)…'
-    case 'sealing': return 'sealing (encrypting)…'
-    case 'pinning': return p.uploaded !== undefined && p.total ? `pinning media · ${formatBytes(p.uploaded)} of ${formatBytes(p.total)}` : 'pinning media…'
-    case 'switching': return 'switch to Arkiv in your wallet…'
+    case 'attesting': return p.note ?? 'proving you\'re a member (one signature a month)…'
+    case 'sealing': return 'locking (encrypting)…'
+    case 'pinning': return p.uploaded !== undefined && p.total ? `storing media · ${formatBytes(p.uploaded)} of ${formatBytes(p.total)}` : 'storing media…'
+    case 'switching': return 'switch network in your wallet…'
     case 'signing': return 'confirm in your wallet…'
-    case 'done': return 'confirming on Arkiv…'
+    case 'done': return 'confirming it\'s shared…'
   }
 }
 
