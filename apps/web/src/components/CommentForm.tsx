@@ -55,7 +55,11 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
       onDone()
       window.setTimeout(() => dropPending(tempId), 60_000)
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e)
+      const raw = e instanceof Error ? e.message.toLowerCase() : ''
+      const msg =
+        raw.includes('user rejected') || raw.includes('user denied') || raw.includes('rejected the request')
+          ? 'Cancelled — nothing was signed.'
+          : 'Posting failed — try again'
       setError(msg)
       failPending(tempId, msg)
       setStage(null)

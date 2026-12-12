@@ -85,7 +85,11 @@ function Submit() {
       resolvePending(tempId, res.key)
       router.push(commentsPath(sr.ref.slug, res.key))
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e)
+      const raw = e instanceof Error ? e.message.toLowerCase() : ''
+      const msg =
+        raw.includes('user rejected') || raw.includes('user denied') || raw.includes('rejected the request')
+          ? 'Cancelled — nothing was signed.'
+          : 'Posting failed — try again'
       setError(msg)
       failPending(tempId, msg)
       setStage(null)

@@ -38,7 +38,7 @@ export function MediaView({ thread, media }: { thread: ThreadRecord; media: Medi
     const unsub = task.subscribe((phase) => setSt({ s: 'busy', phase, cancel: task.cancel }))
     task.promise
       .then((m) => setSt({ s: 'open', media: m }))
-      .catch((e: unknown) => setSt(e instanceof DOMException && e.name === 'AbortError' ? { s: 'idle' } : { s: 'failed', reason: e instanceof Error ? e.message : String(e) }))
+      .catch((e: unknown) => setSt(e instanceof DOMException && e.name === 'AbortError' ? { s: 'idle' } : { s: 'failed', reason: 'Download failed — try again' }))
       .finally(unsub)
   }
 
