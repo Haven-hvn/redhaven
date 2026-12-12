@@ -55,7 +55,7 @@ export function CommentTree(p: CommentTreeProps) {
     <div className="commentarea">
       <div className="panestack-title">
         <span className="title">{p.replies.length === 0 ? 'no comments (yet)' : `all ${p.replies.length} comments`}</span>
-        {tree.orphans > 0 && <span className="muted"> · {tree.orphans} whose parent expired shown at top level</span>}
+        {tree.orphans > 0 && <span className="muted"> · {tree.orphans} {tree.orphans === 1 ? 'reply' : 'replies'} to expired posts</span>}
       </div>
       <div className="sitetable nestedlisting">
         {tree.roots.map((n) => <CommentView key={n.item.key} node={n} p={p} />)}
@@ -113,7 +113,7 @@ function CommentView({ node, p }: { node: CommentNode<Node>; p: CommentTreeProps
       await deleteRecord(wallet as never, post.key)
       p.onChanged()
     } catch (e) {
-      setDelError(e instanceof Error ? e.message : String(e))
+      setDelError('Delete failed — try again')
     } finally {
       setDeleting(false)
     }
@@ -125,7 +125,7 @@ function CommentView({ node, p }: { node: CommentNode<Node>; p: CommentTreeProps
       {!collapsed && <VoteArrows gate={p.sub.ref.gate} target={post.key} />}
       <div className="entry">
         <p className="tagline">
-          <a href="#" className="expand" onClick={(e) => { e.preventDefault(); setCollapsed(!collapsed) }} aria-expanded={!collapsed}>{collapsed ? '[+]' : '[–]'}</a>{' '}
+          <a href="#" className="expand" onClick={(e) => { e.preventDefault(); setCollapsed(!collapsed) }} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand replies' : 'Collapse replies'}>{collapsed ? '[+]' : '[–]'}</a>{' '}
           <Link href={userPath(post.owner)} className="author" title={post.owner}>{shortAddress(post.owner)}</Link>
           {you && <span className="you-tag"> (you)</span>}{' '}
           <span className="score" title={`${tally.ups} up · ${tally.downs} down`}>{points}</span>{' '}
