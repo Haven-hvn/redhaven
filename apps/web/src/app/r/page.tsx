@@ -68,7 +68,7 @@ function Subreddit() {
           {...(currentBlock !== undefined ? { currentBlock } : {})}
           hrefForPage={(p) => subredditPath(sr.ref.slug, sort, p)}
           {...(index.data.truncated ? { truncated: true, onMore: () => void loadMore() } : {})}
-          emptyCopy={`r/${sr.ref.slug} has no live submissions. Holders of the gate token can submit the first.`}
+          emptyCopy={`r/${sr.ref.slug} has no posts yet. Hold the token and post the first.`}
         />
       )}
     </Page>

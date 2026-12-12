@@ -61,7 +61,7 @@ function Front() {
           hrefForPage={(p) => frontpagePath(sort, p)}
           showSubreddit
           {...(index.data.truncated ? { truncated: true, onMore: () => void loadMore() } : {})}
-          emptyCopy="Nothing has been posted in any topic yet. Be first — pick a topic whose token you hold and post."
+          emptyCopy="Nothing posted yet. Hold a topic's token and post the first."
         />
       )}
     </Page>

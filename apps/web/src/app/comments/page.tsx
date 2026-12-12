@@ -68,7 +68,7 @@ function Comments() {
   if (submission.data === null || submission.data?.rootHidden) {
     return (
       <Page current={sr.ref.slug}>
-        <p className="empty">This submission has expired, was deleted, or the membership proof on it couldn&rsquo;t be validated. <Link href={subredditPath(sr.ref.slug)}>back to r/{sr.ref.slug}</Link></p>
+        <p className="empty">This post is gone, or its receipt didn&rsquo;t check out. <Link href={subredditPath(sr.ref.slug)}>back to r/{sr.ref.slug}</Link></p>
       </Page>
     )
   }

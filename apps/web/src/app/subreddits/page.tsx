@@ -45,7 +45,7 @@ export default function SubredditsPage() {
         <h1>subreddits</h1>
         {index.isError && <RateLimitNotice error={index.error} />}
         {index.isLoading && !index.data && <p className="empty">loading…</p>}
-        {index.data && defs.data && rows.length === 0 && <p className="empty">No subreddit exists yet.</p>}
+        {index.data && defs.data && rows.length === 0 && <p className="empty">No subreddit exists yet. <Link href="/subreddits/create/">Create one</Link></p>}
         <table className="sr-table">
           <tbody>
             {rows.map(({ sub, live }) => {
