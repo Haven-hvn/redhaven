@@ -1,8 +1,8 @@
-# redhaven
+# Forums
 
-A Haven protocol client where subreddits are
-token gates, submissions and comments are Arkiv entities every Haven app can read, and
-votes are an off-chain layer exchanged between redhaven readers over WebRTC. No backend.
+**Forums** — the same shared posts as the Imageboard, sorted by votes into topics you can
+subscribe to. Topics can be open to everyone or members-only (locked by a token); votes sync
+directly between readers. No backend.
 
 This is the production implementation of the `redhaven-main` prototype. What changed and
 why is in `docs/VOTE_PROTOCOL.md` §10 and `docs/SPEC.md`.
