@@ -76,7 +76,12 @@ export function useVote(gate: BoardGate | undefined, target: string): VoteContro
       try {
         await voteEngine.cast(gate, target, next, walletClient as never, setBusy)
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e))
+        const raw = e instanceof Error ? e.message.toLowerCase() : ''
+        setError(
+          raw.includes('user rejected') || raw.includes('user denied') || raw.includes('rejected the request')
+            ? 'Cancelled — nothing was signed.'
+            : 'Vote failed — try again',
+        )
       } finally {
         setBusy(null)
       }
