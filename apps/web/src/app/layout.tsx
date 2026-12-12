@@ -4,9 +4,16 @@ import './globals.css'
 import { Providers } from '@/components/Providers'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://redhaven.pinme.dev'),
   title: 'Forums',
   description: 'Shared posts sorted by votes into topics. Connect a wallet only if you want to post or vote.',
   icons: { icon: '/icon.svg' },
+  openGraph: {
+    title: 'Forums',
+    description: 'Shared posts sorted by votes into topics. Connect a wallet only if you want to post or vote.',
+    images: ['/og.png'],
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
