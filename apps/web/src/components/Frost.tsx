@@ -33,7 +33,7 @@ export function useFrostAction(gate: BoardGate, state: 'locked' | 'unlocking' | 
   const toGate = () => document.getElementById('gate')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   if (!mounted) return { label: 'members only', verb: '', run: () => undefined }
-  if (state === 'foreign') return { label: `locked by another app (${reason ?? 'newer lock format'})`, verb: 'open source app', run: () => window.open(foreignHref ?? env.havenDappUrl, '_blank', 'noreferrer') }
+  if (state === 'foreign') { const href = foreignHref && foreignHref.startsWith('http') ? foreignHref : env.havenDappUrl || undefined; return { label: `locked by another app (${reason ?? 'newer lock format'})`, verb: href ? 'open source app' : '', run: href ? () => window.open(href, '_blank', 'noreferrer') : () => undefined } }
   if (state === 'failed') return { label: `could not open: ${reason ?? 'unknown error'}`, verb: 'retry', run: () => void unlock() }
   if (state === 'unlocking' || busy) return { label: busy ?? 'opening…', verb: '', run: () => undefined }
   if (!isConnected) return { label: `members only · ${need}`, verb: 'connect wallet', run: () => (modal ? modal.open() : toGate()) }

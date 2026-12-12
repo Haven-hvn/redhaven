@@ -101,11 +101,11 @@ export function canOpenNow(thread: ThreadRecord, m: MediaField): boolean {
 }
 
 export function foreignHref(thread: ThreadRecord): string {
-  return `${env.havenDappUrl}/watch?v=${thread.key}`
+  return env.havenDappUrl ? `${env.havenDappUrl}/watch?v=${thread.key}` : ''
 }
 
 async function fetchClear(fcid: string, declared: number | undefined, onPhase: (p: MediaPhase) => void, signal: AbortSignal, name?: string): Promise<Uint8Array> {
-  if (!env.ipfsGateway) throw new Error('clear media lives on IPFS — open it in haven-dapp')
+  if (!env.ipfsGateway) throw new Error('clear media lives online — open it in the app that shared it')
   const transferId = `rh-dl-${fcid}`
   const label = name || `${fcid.slice(0, 14)}…`
   // Resumable: a dropped gateway connection resumes mid-file, not from zero.

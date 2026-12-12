@@ -73,7 +73,7 @@ export const env: Env = {
   synapseChainId: Number(str(process.env.NEXT_PUBLIC_SYNAPSE_CHAIN_ID, '8453')),
   synapseEnableCdn: str(process.env.NEXT_PUBLIC_SYNAPSE_ENABLE_CDN, 'true') === 'true',
   ipfsGateway: str(process.env.NEXT_PUBLIC_IPFS_GATEWAY, '').replace(/\/+$/, ''),
-  havenDappUrl: str(process.env.NEXT_PUBLIC_HAVEN_DAPP_URL, 'https://haven.video').replace(/\/+$/, ''),
+  havenDappUrl: str(process.env.NEXT_PUBLIC_HAVEN_DAPP_URL, '').replace(/\/+$/, ''),
   nostrRelays: str(process.env.NEXT_PUBLIC_NOSTR_RELAYS, '').split(',').map((s) => s.trim()).filter((s) => /^wss:\/\//.test(s)),
   ...(turn ? { turn } : {}),
   coingeckoDemoKey: str(process.env.NEXT_PUBLIC_COINGECKO_DEMO_KEY, ''),
