@@ -53,8 +53,8 @@ export default function PrefsPage() {
 
   const side = (
     <SideBox title="preferences">
-      <p className="small">Everything here lives in this browser. redhaven has no account server; your wallet is your identity, and these settings do not follow it.</p>
-      <p className="muted small">storage: {persistent === undefined ? '…' : persistent ? 'IndexedDB' : 'memory only (private mode?) — votes and sessions vanish on reload'}</p>
+      <p className="small">Everything here stays in this browser.</p>
+      <p className="muted small">storage: {persistent === undefined ? '…' : persistent ? 'saved in this browser' : 'memory only (private mode?) — votes and sessions vanish on reload'}</p>
     </SideBox>
   )
 
@@ -64,8 +64,8 @@ export default function PrefsPage() {
         <h1>preferences</h1>
 
         <h2>votes</h2>
-        <label className="pref"><input type="checkbox" checked={relay} onChange={(e) => setRelay(e.target.checked)} /> exchange votes with other readers (WebRTC via public Nostr relays)</label>
-        <p className="muted small">Off: your votes stay on this device and you see no one else's. Signalling relays: {env.nostrRelays.length ? env.nostrRelays.join(', ') : "Trystero's defaults"}{env.turn ? ' · TURN configured' : ''}.</p>
+        <label className="pref"><input type="checkbox" checked={relay} onChange={(e) => setRelay(e.target.checked)} /> exchange votes with other readers</label>
+        <p className="muted small">Off: votes stay on this device. Relays: {env.nostrRelays.length ? env.nostrRelays.join(', ') : "defaults"}{env.turn ? ' · TURN configured' : ''}.</p>
         {statuses.length > 0 && (
           <table className="sr-table small">
             <thead><tr><th>topic</th><th>readers</th><th>votes known</th><th>rejected</th></tr></thead>
@@ -76,13 +76,13 @@ export default function PrefsPage() {
         )}
 
         <h2>membership receipts</h2>
-        <p className="muted small">Posting or voting needs one member check per month: your wallet signs once, a helper service confirms you hold the token and issues a receipt, and every post and vote carries it so other readers can verify you offline.</p>
+        <p className="muted small">Posting or voting needs one check per month. Your wallet signs once and you get a receipt — your posts and votes carry it, so other readers can check it offline.</p>
         <p><a href="#" onClick={(e) => { e.preventDefault(); forgetReceipts(); reload() }}>forget stored receipts</a> <span className="muted small">(your next post or vote first looks for a receipt inside your earlier posts — no signature needed — and only gets a new one if none is found)</span></p>
-        <p className="muted small">Unlocked topics stay unlocked on this device across reloads: the unlock key is stored encrypted in this browser, tied to the wallet that unlocked it, so locked posts reopen with no signature. Anyone using this browser profile as you could open that content until you forget it.</p>
+        <p className="muted small">Unlocked topics stay unlocked on this device: the key is saved in this browser, tied to your wallet, so locked posts reopen with no signature. Anyone using this browser profile as you could open them until you forget.</p>
         <p><a href="#" onClick={(e) => { e.preventDefault(); void forgetUnlockedKeys().then(() => location.reload()) }}>forget unlocked topics on this device</a></p>
 
         <h2>vote sessions</h2>
-        <p className="muted small">A session lets this browser sign votes for one subreddit without asking your wallet each time; it embeds your receipt and expires with it. Keys are stored encrypted with a non-extractable browser key. Revoking one here deletes it; a new vote will ask for a fresh signature.</p>
+        <p className="muted small">A session lets this browser sign votes for one topic without asking your wallet each time. It expires with your receipt. Revoking one deletes it — your next vote asks for a fresh signature.</p>
         {sessions.length === 0 ? <p className="muted">none</p> : (
           <table className="sr-table small">
             <thead><tr><th>wallet</th><th>topic</th><th>valid</th><th></th></tr></thead>

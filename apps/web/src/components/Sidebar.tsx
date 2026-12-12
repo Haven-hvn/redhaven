@@ -125,8 +125,6 @@ export function AboutSubreddit({ sub, submissions }: { sub: ResolvedBoard; submi
             <button type="button" disabled={me.isFetching} onClick={() => void me.recheck()}>
               {me.isFetching ? 'checking…' : 'check again'}
             </button>
-            <br />
-            <span className="error">{me.error instanceof Error ? me.error.message : 'RPC error'}</span>
           </p>
         ) : (
           <p>
