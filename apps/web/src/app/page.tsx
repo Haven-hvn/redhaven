@@ -37,7 +37,7 @@ function Front() {
     <>
       <SubmitButtons />
       <SideBox title="the front page">
-        <p className="small">Every subreddit at once. A subreddit is a token gate on the Haven protocol: hold the token, read the sealed parts, post, comment, vote.</p>
+        <p className="small">Every topic at once. A topic is built around a token: hold it to read locked posts, post, comment and vote.</p>
         {index.data && <p className="muted small">{pluralize(index.data.boards.size, 'subreddit')} · {pluralize(index.data.folded.length, 'live submission')}</p>}
         <p className="small"><Link href="/subreddits/">browse subreddits</Link> · <Link href="/subreddits/create/">create one</Link></p>
       </SideBox>
@@ -61,7 +61,7 @@ function Front() {
           hrefForPage={(p) => frontpagePath(sort, p)}
           showSubreddit
           {...(index.data.truncated ? { truncated: true, onMore: () => void loadMore() } : {})}
-          emptyCopy="Nothing has been posted in any subreddit yet. Be first: pick a token you hold and submit."
+          emptyCopy="Nothing has been posted in any topic yet. Be first — pick a topic whose token you hold and post."
         />
       )}
     </Page>

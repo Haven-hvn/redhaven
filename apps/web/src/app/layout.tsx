@@ -4,8 +4,8 @@ import './globals.css'
 import { Providers } from '@/components/Providers'
 
 export const metadata: Metadata = {
-  title: 'redhaven',
-  description: 'Token-gated subreddits on the Haven protocol. Posts live on Arkiv and Filecoin; votes travel between readers.',
+  title: 'Forums',
+  description: 'Shared posts sorted by votes into topics. Connect a wallet only if you want to post or vote.',
   icons: { icon: '/icon.svg' },
 }
 
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="footer-parent">
           <div className="footer">
             <p className="bottommenu">
-              redhaven is a Haven protocol client. Submissions and comments are Arkiv entities (<code>haven.board.*</code>) readable by any Haven app; votes are off-chain and shared only between redhaven readers.{' '}
+              Forums reads the same shared posts as the Imageboard — votes are kept by readers of this page, so scores may differ between the two boards.{' '}
               <a href="https://github.com/Haven-hvn" target="_blank" rel="noreferrer noopener">source</a>
             </p>
           </div>

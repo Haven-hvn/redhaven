@@ -47,7 +47,7 @@ function User() {
         <a href="#" onClick={(e) => { e.preventDefault(); muted ? unmute(a) : mute(a) }}>{muted ? 'unmute this address' : 'mute this address'}</a>
         <span className="muted"> (only on this device)</span>
       </p>
-      <p className="muted small">Addresses are pseudonyms. Only what is currently live on Arkiv is shown; there is no permanent history and no karma.</p>
+      <p className="muted small">Addresses are pseudonyms. Only what's currently shared online is shown; there's no permanent history and no karma score.</p>
     </SideBox>
   )
   return (

@@ -64,7 +64,7 @@ function Create() {
   const side = (
     <SideBox title="creating a subreddit">
       <p className="small">A subreddit is its gate. Defining one just gives the gate a slug, a title, defaults and a lifetime; whoever defines a slug first owns the name until the definition expires.</p>
-      <p className="small">You must hold the gate token yourself. The definition is one Arkiv write; renew it before it expires or the slug falls back to the gate's implicit name.</p>
+      <p className="small">You must hold the token yourself. Naming a topic is one wallet transaction; renew it before it expires or the topic falls back to its automatic name.</p>
       <p className="muted small">Thresholds are raw <code>balanceOf</code> units: for an 18-decimal token, 1 whole token is <code>1000000000000000000</code>.</p>
     </SideBox>
   )

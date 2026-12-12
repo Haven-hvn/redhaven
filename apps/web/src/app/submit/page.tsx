@@ -58,7 +58,7 @@ function Submit() {
               <li key={d.key}><a href={submitPath(d.board)}>r/{d.board}</a> <span className="muted">· {d.title}</span></li>
             ))}
           </ul>
-          <p className="muted small">Not listed? Any gate is a subreddit: <code>/submit/?s=gate:&lt;chainId&gt;:&lt;0xtoken&gt;:&lt;threshold&gt;</code>, or <a href="/subreddits/create/">define a slug</a> first.</p>
+          <p className="muted small">Not listed? Any token works as a topic: <code>/submit/?s=gate:&lt;chainId&gt;:&lt;0xtoken&gt;:&lt;threshold&gt;</code>, or <a href="/subreddits/create/">define a slug</a> first.</p>
         </div>
       </Page>
     )
@@ -93,9 +93,9 @@ function Submit() {
   }
 
   const exposure = [
-    `subject: public (always; it is the index line every Haven client shows)`,
-    text.trim() ? (doSealText ? 'text: encrypted, holders only' : 'text: public on Arkiv') : null,
-    file ? (doSealMedia ? `media: encrypted on Filecoin, holders only (${formatBytes(file.size)})` : `media: public on Filecoin (${formatBytes(file.size)})`) : null,
+    `title: public — shown in every app on this desktop`,
+    text.trim() ? (doSealText ? 'text: locked, members only' : 'text: public — anyone can read it') : null,
+    file ? (doSealMedia ? `media: locked, members only (${formatBytes(file.size)})` : `media: public (${formatBytes(file.size)})`) : null,
   ].filter(Boolean).join(' · ')
 
   return (
@@ -103,7 +103,7 @@ function Submit() {
       <div className="submit-page">
         <h1>submit to r/{sr.ref.slug}</h1>
         {!isConnected ? (
-          <p><a href="#" onClick={(e) => { e.preventDefault(); modal?.open() }}>connect a wallet</a> that holds the gate token to submit.</p>
+          <p><a href="#" onClick={(e) => { e.preventDefault(); modal?.open() }}>connect a wallet</a> that holds this topic's token to post.</p>
         ) : me.data && !me.data.member ? (
           <p className="error">only holders can submit here · you hold {me.data.balance.toString()} of {sr.ref.gate.threshold.toString()}.</p>
         ) : null}
@@ -131,7 +131,7 @@ function Submit() {
             <button type="submit" disabled={!valid || !wallet || !!stage || (me.data ? !me.data.member : false)}>{stage ?? 'submit'}</button>
           </p>
           {error && <p className="error" role="alert">{error}</p>}
-          <p className="muted small">Your submission expires {Math.round(sr.threadTtlS / 86400)} days after posting (the subreddit's setting). Sealed text and media open only for holders; the title is readable by everyone, in every Haven app.</p>
+          <p className="muted small">Your post lasts {Math.round(sr.threadTtlS / 86400)} days (this topic's setting). Locked text and media open only for members; titles are readable by everyone, in every app on this desktop.</p>
         </form>
       </div>
     </Page>

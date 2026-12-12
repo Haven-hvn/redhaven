@@ -109,7 +109,7 @@ export function AboutSubreddit({ sub, submissions }: { sub: ResolvedBoard; submi
           <p className="muted">checking your balance…</p>
         ) : me.data?.member ? (
           unlocked ? (
-            <p className="ok">member · sealed content unlocked until {new Date(epochEndUnix(epoch) * 1000).toLocaleDateString()}</p>
+            <p className="ok">member · locked posts unlocked until {new Date(epochEndUnix(epoch) * 1000).toLocaleDateString()}</p>
           ) : (
             <p>
               you hold {fmtTokenAmount(me.data.balance, decimals)} {token}.{' '}
@@ -161,7 +161,7 @@ export function VoteStatusBox({ sub }: { sub: ResolvedBoard }) {
         {relay ? (st.joined ? `${pluralize(st.peers, 'peer')} online` : st.ready ? 'connecting to peers…' : (voteEngine.unavailable ?? 'loading the canister key…')) : 'relay off (preferences)'} · {pluralize(st.votes, 'vote')} known
         {st.rejected > 0 && ` · ${st.rejected} rejected`}
       </p>
-      <p className="muted small">Votes are signed by holders, carry the holder's Haven-AOL membership receipt, and are exchanged between redhaven readers directly; every reader verifies them offline. Nothing about voting is written on-chain; other Haven apps see the same posts without scores.</p>
+      <p className="muted small">Votes are signed by members and shared directly between readers of this page — every reader can verify them. Nothing about voting is written on-chain; the Imageboard shows the same posts without scores.</p>
     </SideBox>
   )
 }

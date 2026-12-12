@@ -66,7 +66,7 @@ export function CommentTree(p: CommentTreeProps) {
 }
 
 function PendingComment({ w }: { w: PendingWrite }) {
-  const label = w.stage === 'done' ? 'confirming on Arkiv…' : `not posted yet — ${w.stage ?? 'preparing'}…`
+  const label = w.stage === 'done' ? 'confirming it is shared…' : `not posted yet — ${w.stage ?? 'preparing'}…`
   return (
     <div className="comment pending">
       <div className="entry">

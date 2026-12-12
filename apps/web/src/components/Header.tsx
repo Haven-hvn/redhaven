@@ -34,9 +34,9 @@ export function Header({ current }: { current?: string }) {
         <Link href="/subreddits/" className="edit-sr">edit »</Link>
       </div>
       <div id="header-bottom-left">
-        <Link href="/" id="header-img" aria-label="redhaven front page">
+        <Link href="/" id="header-img" aria-label="Forums front page">
           <span className="logo-mark" aria-hidden>▲</span>
-          <span className="logo-word">redhaven</span>
+          <span className="logo-word">forums</span>
         </Link>
         {current && (
           <span className="pagename redditname">

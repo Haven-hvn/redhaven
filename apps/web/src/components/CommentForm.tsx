@@ -72,7 +72,7 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
           <input type="checkbox" checked={seal} onChange={(e) => setSeal(e.target.checked)} disabled={!!stage} /> seal text (members only)
         </label>
         <span className={`exposure${over ? ' over' : ''}`}>
-          {seal ? 'text: encrypted · readable by holders only' : 'text: public · readable by anyone on Arkiv'} · {bytes}/{TEXT_MAX_BYTES} bytes
+          {seal ? 'text: encrypted · readable by holders only' : 'text: public · readable by anyone'} · {bytes}/{TEXT_MAX_BYTES} bytes
         </span>
       </div>
       {error && <p className="error" role="alert">{error}</p>}

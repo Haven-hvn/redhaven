@@ -84,7 +84,7 @@ function Comments() {
   return (
     <Page current={sr.ref.slug} side={<><SubmitButtons sub={sr} /><AboutSubreddit sub={sr} /><VoteStatusBox sub={sr} /></>}>
       <Submission root={t.root} sr={sr} clock={clock} onDeleted={() => router.push(subredditPath(sr.ref.slug))} />
-      {expiresIn !== undefined && <p className="muted small">this submission expires {inFuture(expiresIn)} (Arkiv block-to-live); its comments expire with it.</p>}
+      {expiresIn !== undefined && <p className="muted small">this submission expires {inFuture(expiresIn)} (counted from when it was shared); its comments expire with it.</p>}
       <div className="commentarea-top">
         <CommentForm sub={sr} root={t.root} {...(block.data !== undefined ? { currentBlock: block.data } : {})} onDone={refresh} />
         <div className="menuarea">
@@ -130,7 +130,7 @@ function Submission({ root, sr, clock, onDeleted }: { root: import('@fairhaven/b
           <Link href={userPath(root.owner)} className="author" title={root.owner}>{shortAddress(root.owner)}</Link>
           {you && <span className="you-tag"> (you)</span>}
           {' · '}<span title={describeAttestation(root.payload?.attn !== undefined ? 'verified' : 'missing')}>{attestationLabel(root.payload?.attn !== undefined ? 'verified' : 'missing')}</span>
-          {root.source === 'haven' && <span className="muted"> · published by another Haven app ({root.grp}) · <a href={foreignHref(root)} target="_blank" rel="noreferrer noopener">open in haven-dapp</a></span>}
+          {root.source === 'haven' && <span className="muted"> · published by another app on this desktop ({root.grp}) · <a href={foreignHref(root)} target="_blank" rel="noreferrer noopener">open source app</a></span>}
         </p>
         <div className="expando">
           {media && <MediaView thread={root} media={media} />}

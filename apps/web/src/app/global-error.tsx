@@ -9,7 +9,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <p>
           <button type="button" onClick={reset}>try again</button>
         </p>
-        <p style={{ color: '#888' }}>Nothing of yours was lost: posts live on Arkiv, votes in this browser's storage.</p>
+        <p style={{ color: '#888' }}>Nothing of yours was lost: posts live on the shared shelf, votes in this browser.</p>
       </body>
     </html>
   )
