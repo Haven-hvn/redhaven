@@ -33,7 +33,7 @@ export default function SubredditsPage() {
 
   const side = (
     <SideBox title="subreddits">
-      <p className="small">A subreddit is a token gate: (chain, token, minimum balance). Declared ones have a slug and a title; the rest are named after their gate.</p>
+      <p className="small">A subreddit is a locked folder: it opens for people holding a token (at least a minimum balance). Named ones have a title; the rest are named after their token.</p>
       <p className="small"><Link href="/subreddits/create/">create a subreddit</Link> · <Link href="/random/">random</Link></p>
       {index.data?.truncated && <p className="muted small">The directory covers every gate with a live submission in the scanned window; <a href="#" onClick={(e) => { e.preventDefault(); void loadMore() }}>load older</a> to widen it.</p>}
     </SideBox>
@@ -61,7 +61,7 @@ export default function SubredditsPage() {
                   </td>
                   <td>
                     <Link href={subredditPath(sub.ref.slug)} className="sr-name">r/{sub.ref.slug}</Link>
-                    {sub.def ? <span className="muted"> · {sub.title}</span> : <span className="muted"> · undeclared gate</span>}
+                    {sub.def ? <span className="muted"> · {sub.title}</span> : <span className="muted"> · no title yet</span>}
                     <div className="muted small">
                       ≥ {sub.ref.gate.threshold.toString()} of {shortAddress(sub.ref.gate.tokenAddress)} on {CHAIN_LABEL[sub.ref.gate.chain]} · {pluralize(live, 'live submission')}
                     </div>
