@@ -42,12 +42,12 @@ function User() {
   const side = (
     <SideBox title={shortAddress(a)}>
       <p className="small mono">{a}</p>
-      <p className="small">{pluralize(rows.submissions.length, 'live submission')} · {pluralize(rows.comments.length, 'live comment')}</p>
+      <p className="small">{pluralize(rows.submissions.length, 'post')} · {pluralize(rows.comments.length, 'comment')}</p>
       <p className="small">
         <a href="#" onClick={(e) => { e.preventDefault(); muted ? unmute(a) : mute(a) }}>{muted ? 'unmute this address' : 'mute this address'}</a>
         <span className="muted"> (only on this device)</span>
       </p>
-      <p className="muted small">Addresses are pseudonyms. Only what's currently shared online is shown; there's no permanent history and no karma score.</p>
+      <p className="muted small">Only what's shared now is shown — no permanent history, no karma score.</p>
     </SideBox>
   )
   return (
@@ -55,7 +55,7 @@ function User() {
       {index.isError && <RateLimitNotice error={index.error} />}
       <div className="user-page">
         <h2>submissions</h2>
-        {rows.submissions.length === 0 && <p className="muted">none live</p>}
+        {rows.submissions.length === 0 && <p className="muted">nothing yet</p>}
         <ul className="plain">
           {rows.submissions.map((t) => {
             const sub = subredditOf(index.data!, t)
@@ -67,7 +67,7 @@ function User() {
           })}
         </ul>
         <h2>comments</h2>
-        {rows.comments.length === 0 && <p className="muted">none live</p>}
+        {rows.comments.length === 0 && <p className="muted">nothing yet</p>}
         <ul className="plain">
           {rows.comments.map((p) => {
             const root = index.data!.threads.get(p.rootRef)
