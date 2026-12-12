@@ -63,9 +63,9 @@ function Create() {
 
   const side = (
     <SideBox title="creating a subreddit">
-      <p className="small">A subreddit is its gate. Defining one just gives the gate a slug, a title, defaults and a lifetime; whoever defines a slug first owns the name until the definition expires.</p>
-      <p className="small">You must hold the token yourself. Naming a topic is one wallet transaction; renew it before it expires or the topic falls back to its automatic name.</p>
-      <p className="muted small">Thresholds are raw <code>balanceOf</code> units: for an 18-decimal token, 1 whole token is <code>1000000000000000000</code>.</p>
+      <p className="small">A topic is a locked folder for token holders. Naming it adds a short name, a title, and how long it lasts. First come, first served.</p>
+      <p className="small">You must hold the token. Naming takes one wallet confirmation — renew before it runs out, or the name resets.</p>
+      <p className="muted small">Amounts are in the token's smallest units. For most tokens, 1 whole token = <code>1000000000000000000</code>.</p>
     </SideBox>
   )
 
@@ -104,7 +104,7 @@ function Create() {
               <span className="label">minimum balance</span>
               <input value={threshold} onChange={(e) => setThreshold(e.target.value.trim())} inputMode="numeric" disabled={!!stage} required />
             </label>
-            {gate && me.data && <span className={`hint${me.data.member ? '' : ' over'}`}>you hold {me.data.balance.toString()}{me.data.member ? ' · you qualify' : ' · you do not qualify for this gate'}</span>}
+            {gate && me.data && <span className={`hint${me.data.member ? '' : ' over'}`}>you hold {me.data.balance.toString()}{me.data.member ? ' · you qualify' : ' · you need more of this token'}</span>}
           </fieldset>
           <fieldset>
             <legend>defaults</legend>

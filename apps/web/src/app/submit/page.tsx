@@ -58,7 +58,7 @@ function Submit() {
               <li key={d.key}><a href={submitPath(d.board)}>r/{d.board}</a> <span className="muted">· {d.title}</span></li>
             ))}
           </ul>
-          <p className="muted small">Not listed? Any token works as a topic: <code>/submit/?s=gate:&lt;chainId&gt;:&lt;0xtoken&gt;:&lt;threshold&gt;</code>, or <a href="/subreddits/create/">define a slug</a> first.</p>
+          <p className="muted small">Not listed? Any token can be a topic. <a href="/subreddits/create/">Name one first</a>, then post there.</p>
         </div>
       </Page>
     )
@@ -120,10 +120,10 @@ function Submit() {
             <span className="seal-toggle"><input type="checkbox" checked={doSealText} onChange={(e) => setSealText(e.target.checked)} disabled={!!stage} /> lock text (members only)</span>
           </label>
           <label>
-            <span className="label">media <span className="muted">(optional, ≤ {formatBytes(MEDIA_LIMIT_BYTES)}; stored on Filecoin, paid from your wallet)</span></span>
+            <span className="label">media <span className="muted">(optional, up to {formatBytes(MEDIA_LIMIT_BYTES)} — stored online, paid from your wallet)</span></span>
             <input type="file" onChange={(e) => setFile(e.target.files?.[0])} disabled={!!stage} accept="image/*,video/*,audio/*,application/pdf,text/plain,text/markdown,.cbz,.cbr" />
             {file && !fileOk && <span className="hint over">file is over the limit</span>}
-            {file && !mimeKnown && <span className="hint">unknown type: stored as a generic file (download only)</span>}
+            {file && !mimeKnown && <span className="hint">unknown type — saved as a file you download, not play</span>}
             <span className="seal-toggle"><input type="checkbox" checked={doSealMedia} onChange={(e) => setSealMedia(e.target.checked)} disabled={!!stage || !file} /> lock media (members only)</span>
           </label>
           <p className="exposure">{exposure}</p>
@@ -131,7 +131,7 @@ function Submit() {
             <button type="submit" disabled={!valid || !wallet || !!stage || (me.data ? !me.data.member : false)}>{stage ?? 'submit'}</button>
           </p>
           {error && <p className="error" role="alert">{error}</p>}
-          <p className="muted small">Your post lasts {Math.round(sr.threadTtlS / 86400)} days (this topic's setting). Locked text and media open only for members; titles are readable by everyone, in every app on this desktop.</p>
+          <p className="muted small">Your post stays up {Math.round(sr.threadTtlS / 86400)} days. Locked parts open only for members; titles are public.</p>
         </form>
       </div>
     </Page>

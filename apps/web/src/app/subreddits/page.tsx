@@ -33,9 +33,9 @@ export default function SubredditsPage() {
 
   const side = (
     <SideBox title="subreddits">
-      <p className="small">A subreddit is a locked folder: it opens for people holding a token (at least a minimum balance). Named ones have a title; the rest are named after their token.</p>
+      <p className="small">A subreddit is a locked folder for token holders. Named ones have a title; the rest are named after their token.</p>
       <p className="small"><Link href="/subreddits/create/">create a subreddit</Link> · <Link href="/random/">random</Link></p>
-      {index.data?.truncated && <p className="muted small">The directory covers every gate with a live submission in the scanned window; <a href="#" onClick={(e) => { e.preventDefault(); void loadMore() }}>load older</a> to widen it.</p>}
+      {index.data?.truncated && <p className="muted small">Showing recent topics only. <a href="#" onClick={(e) => { e.preventDefault(); void loadMore() }}>Load older</a> to see more.</p>}
     </SideBox>
   )
 
