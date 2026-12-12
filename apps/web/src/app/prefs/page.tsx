@@ -39,7 +39,7 @@ export default function PrefsPage() {
   const now = Math.floor(Date.now() / 1000)
 
   const clearAll = async () => {
-    if (!confirm('Clear all local data? Votes you have seen, your voting sessions, cached pages and filters are removed from this browser. Nothing shared online changes.')) return
+    if (!confirm('Clear all local data? Your votes, sessions, saved pages and filters are removed from this browser. Nothing online changes.')) return
     await voteDb.clearAll()
     forgetWrapKey()
     forgetKeys()
@@ -77,7 +77,7 @@ export default function PrefsPage() {
 
         <h2>membership receipts</h2>
         <p className="muted small">Posting or voting needs one check per month. Your wallet signs once and you get a receipt — your posts and votes carry it, so other readers can check it offline.</p>
-        <p><a href="#" onClick={(e) => { e.preventDefault(); forgetReceipts(); reload() }}>forget stored receipts</a> <span className="muted small">(your next post or vote first looks for a receipt inside your earlier posts — no signature needed — and only gets a new one if none is found)</span></p>
+        <p><a href="#" onClick={(e) => { e.preventDefault(); forgetReceipts(); reload() }}>forget stored receipts</a> <span className="muted small">(next time we first look for a receipt in your earlier posts — no signature needed)</span></p>
         <p className="muted small">Unlocked topics stay unlocked on this device: the key is saved in this browser, tied to your wallet, so locked posts reopen with no signature. Anyone using this browser profile as you could open them until you forget.</p>
         <p><a href="#" onClick={(e) => { e.preventDefault(); void forgetUnlockedKeys().then(() => location.reload()) }}>forget unlocked topics on this device</a></p>
 
@@ -100,12 +100,12 @@ export default function PrefsPage() {
         )}
 
         <h2>sidebar</h2>
-        <label className="pref"><input type="checkbox" checked={assetInfo} onChange={(e) => setAssetInfo(e.target.checked)} /> look up the topic's token on CoinGecko (description, image, market data)</label>
-        <p className="muted small">Off: only on-chain name/symbol and the contract's own metadata are shown. On: CoinGecko learns which token this IP looked at.</p>
+        <label className="pref"><input type="checkbox" checked={assetInfo} onChange={(e) => setAssetInfo(e.target.checked)} /> show token info from CoinGecko</label>
+        <p className="muted small">Off: only the token's name and symbol are shown. On: CoinGecko sees which token you looked up.</p>
 
         <h2>filters</h2>
         <label className="pref"><input type="checkbox" checked={filters.hideClear} onChange={(e) => setHideClear(e.target.checked)} /> hide open text in locked topics</label>
-        <label className="pref"><input type="checkbox" checked={filters.showStubs} onChange={(e) => setShowStubs(e.target.checked)} /> show a one-line stub for hidden posts instead of removing them</label>
+        <label className="pref"><input type="checkbox" checked={filters.showStubs} onChange={(e) => setShowStubs(e.target.checked)} /> show a one-line placeholder for hidden posts instead of removing them</label>
         <h3>muted addresses</h3>
         {filters.addresses.length === 0 ? <p className="muted">none</p> : (
           <ul className="plain">{filters.addresses.map((a) => <li key={a} className="mono">{a} <a href="#" onClick={(e) => { e.preventDefault(); unmuteAddress(a) }}>unmute</a></li>)}</ul>
