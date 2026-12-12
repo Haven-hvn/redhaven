@@ -54,7 +54,7 @@ export default function SubredditsPage() {
                 <tr key={gateSpecOf(sub.ref.gate)}>
                   <td className="sub-cell">
                     {mounted && (
-                      <button type="button" className={`subscribe${following ? ' on' : ''}`} onClick={() => (following ? unsubscribe(sub.ref.slug) : subscribe(sub.ref.slug))}>
+                      <button type="button" className={`subscribe${following ? ' on' : ''}`} aria-label={following ? `Unsubscribe from r/${sub.ref.slug}` : `Subscribe to r/${sub.ref.slug}`} aria-pressed={following} onClick={() => (following ? unsubscribe(sub.ref.slug) : subscribe(sub.ref.slug))}>
                         {following ? '−' : '+'}
                       </button>
                     )}
