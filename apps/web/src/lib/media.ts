@@ -114,7 +114,7 @@ async function fetchClear(fcid: string, declared: number | undefined, onPhase: (
     id: transferId,
     direction: 'download',
     label,
-    from: 'IPFS Gateway',
+    from: 'Online storage',
     to: 'Forums (this device)',
     loaded: 0,
     ...(declared ? { total: declared } : {}),
@@ -130,7 +130,7 @@ async function fetchClear(fcid: string, declared: number | undefined, onPhase: (
           id: transferId,
           direction: 'download',
           label,
-          from: 'IPFS Gateway',
+          from: 'Online storage',
           to: 'Forums (this device)',
           loaded: received,
           ...(t ? { total: t } : {}),
@@ -142,7 +142,7 @@ async function fetchClear(fcid: string, declared: number | undefined, onPhase: (
       id: transferId,
       direction: 'download',
       label,
-      from: 'IPFS Gateway',
+      from: 'Online storage',
       to: 'Forums (this device)',
       loaded: bytes.length,
       total: bytes.length,
@@ -155,7 +155,7 @@ async function fetchClear(fcid: string, declared: number | undefined, onPhase: (
       direction: 'download',
       label,
       status: e instanceof DOMException && e.name === 'AbortError' ? 'cancelled' : 'error',
-      ...(e instanceof Error ? { detail: e.message } : {}),
+      detail: 'Download failed — try again',
     })
     throw e
   }
@@ -170,7 +170,7 @@ async function fetchSealed(thread: ThreadRecord, piece: string, declared: number
     id: transferId,
     direction: 'download',
     label,
-    from: 'Filecoin Synapse',
+    from: 'Online storage',
     to: 'Forums (this device)',
     loaded: 0,
     ...(declared ? { total: declared } : {}),
@@ -193,7 +193,7 @@ async function fetchSealed(thread: ThreadRecord, piece: string, declared: number
           id: transferId,
           direction: 'download',
           label,
-          from: 'Filecoin Synapse',
+          from: 'Online storage',
           to: 'Forums (this device)',
           loaded: received,
           ...(tt ? { total: tt } : {}),
@@ -207,7 +207,7 @@ async function fetchSealed(thread: ThreadRecord, piece: string, declared: number
       id: transferId,
       direction: 'download',
       label,
-      from: 'Filecoin Synapse',
+      from: 'Online storage',
       to: 'Forums (this device)',
       loaded: bytes.length,
       total: declared ?? bytes.length,
@@ -220,7 +220,7 @@ async function fetchSealed(thread: ThreadRecord, piece: string, declared: number
       direction: 'download',
       label,
       status: e instanceof DOMException && e.name === 'AbortError' ? 'cancelled' : 'error',
-      ...(e instanceof Error ? { detail: e.message } : {}),
+      detail: 'Download failed — try again',
     })
     throw e
   }

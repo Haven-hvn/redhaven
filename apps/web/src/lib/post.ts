@@ -156,15 +156,15 @@ async function pinMedia(bytes: Uint8Array, onProgress?: ProgressFn, fileName?: s
   const { privateKeyToAccount, generatePrivateKey } = await import('viem/accounts')
   const { osReportTransfer } = await import('./os-media-cache')
   const transferId = `rh-ul-${Date.now().toString(36)}`
-  const label = fileName || 'Redhaven attachment'
+  const label = fileName || 'your file'
   const synapse = Synapse.create({ account: privateKeyToAccount(generatePrivateKey()), source: 'redhaven-web', withCDN: env.synapseEnableCdn })
   onProgress?.({ stage: 'pinning', uploaded: 0, total: bytes.length })
   osReportTransfer({
     id: transferId,
     direction: 'upload',
     label,
-    from: 'Redhaven',
-    to: 'Filecoin Synapse',
+    from: 'Forums',
+    to: 'Online storage',
     loaded: 0,
     total: bytes.length,
     status: 'active',
@@ -178,8 +178,8 @@ async function pinMedia(bytes: Uint8Array, onProgress?: ProgressFn, fileName?: s
           id: transferId,
           direction: 'upload',
           label,
-          from: 'Redhaven',
-          to: 'Filecoin Synapse',
+          from: 'Forums',
+          to: 'Online storage',
           loaded,
           total: bytes.length,
           status: 'active',
@@ -190,12 +190,12 @@ async function pinMedia(bytes: Uint8Array, onProgress?: ProgressFn, fileName?: s
           id: transferId,
           direction: 'upload',
           label,
-          from: 'Redhaven',
-          to: 'Filecoin Synapse',
+          from: 'Forums',
+          to: 'Online storage',
           loaded: bytes.length,
           total: bytes.length,
           status: 'active',
-          detail: 'Replicating to secondary Filecoin provider…',
+          detail: 'Saving a backup copy…',
         })
       },
       onPiecesAdded: () => {
@@ -203,12 +203,12 @@ async function pinMedia(bytes: Uint8Array, onProgress?: ProgressFn, fileName?: s
           id: transferId,
           direction: 'upload',
           label,
-          from: 'Redhaven',
-          to: 'Filecoin Synapse',
+          from: 'Forums',
+          to: 'Online storage',
           loaded: bytes.length,
           total: bytes.length,
           status: 'active',
-          detail: 'Committing piece on-chain…',
+          detail: 'Finishing…',
         })
       },
       onPiecesConfirmed: () => {
@@ -216,12 +216,12 @@ async function pinMedia(bytes: Uint8Array, onProgress?: ProgressFn, fileName?: s
           id: transferId,
           direction: 'upload',
           label,
-          from: 'Redhaven',
-          to: 'Filecoin Synapse',
+          from: 'Forums',
+          to: 'Online storage',
           loaded: bytes.length,
           total: bytes.length,
           status: 'active',
-          detail: 'Confirmed on Filecoin!',
+          detail: 'Stored online ✓',
         })
       },
     } as never)
@@ -230,8 +230,8 @@ async function pinMedia(bytes: Uint8Array, onProgress?: ProgressFn, fileName?: s
       id: transferId,
       direction: 'upload',
       label,
-      from: 'Redhaven',
-      to: 'Filecoin Synapse',
+      from: 'Forums',
+      to: 'Online storage',
       loaded: bytes.length,
       total: bytes.length,
       status: 'done',
