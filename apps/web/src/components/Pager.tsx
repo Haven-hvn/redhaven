@@ -9,7 +9,7 @@ export function Pager({ page, pages, hrefFor, onMore, truncated }: { page: numbe
       <span className="pagenum">page {page} of {pages}</span>
       {page < pages && <Link href={hrefFor(page + 1)} className="nextprev">next ›</Link>}
       {truncated && onMore && (
-        <a href="#" className="nextprev" onClick={(e) => { e.preventDefault(); onMore() }} title="The index scan is capped per charged call; fetch the next window.">
+        <a href="#" className="nextprev" onClick={(e) => { e.preventDefault(); onMore() }} title="Show older posts">
           load older
         </a>
       )}

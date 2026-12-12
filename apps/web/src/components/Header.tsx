@@ -35,7 +35,7 @@ export function Header({ current }: { current?: string }) {
             </li>
           ))}
         </ul>
-        <Link href="/subreddits/" className="edit-sr">edit »</Link>
+        <Link href="/subreddits/" className="edit-sr">manage »</Link>
       </div>
       <div id="header-bottom-left">
         <Link href="/" id="header-img" aria-label="Forums front page">
