@@ -37,7 +37,7 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
   if (me.data && !me.data.member) {
     return (
       <div className="usertext">
-        <p className="muted">only holders of the gate token can comment here · you hold {me.data.balance.toString()} of {sub.ref.gate.threshold.toString()}.</p>
+        <p className="muted">only members can comment here — this topic needs {sub.ref.gate.threshold.toString()} of its token; you hold {me.data.balance.toString()}.</p>
       </div>
     )
   }
@@ -69,10 +69,10 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
         <button type="submit" disabled={!text.trim() || over || !!stage}>{stage ?? 'save'}</button>
         {onCancel && <button type="button" onClick={onCancel} disabled={!!stage}>cancel</button>}
         <label className="seal-toggle">
-          <input type="checkbox" checked={seal} onChange={(e) => setSeal(e.target.checked)} disabled={!!stage} /> seal text (members only)
+          <input type="checkbox" checked={seal} onChange={(e) => setSeal(e.target.checked)} disabled={!!stage} /> lock text (members only)
         </label>
         <span className={`exposure${over ? ' over' : ''}`}>
-          {seal ? 'text: encrypted · readable by holders only' : 'text: public · readable by anyone'} · {bytes}/{TEXT_MAX_BYTES} bytes
+          {seal ? 'text: locked · readable by members only' : 'text: public · readable by anyone'} · {bytes}/{TEXT_MAX_BYTES} bytes
         </span>
       </div>
       {error && <p className="error" role="alert">{error}</p>}

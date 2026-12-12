@@ -105,7 +105,7 @@ function Submit() {
         {!isConnected ? (
           <p><a href="#" onClick={(e) => { e.preventDefault(); modal?.open() }}>connect a wallet</a> that holds this topic's token to post.</p>
         ) : me.data && !me.data.member ? (
-          <p className="error">only holders can submit here · you hold {me.data.balance.toString()} of {sr.ref.gate.threshold.toString()}.</p>
+          <p className="error">only members can post here · you hold {me.data.balance.toString()} of the {sr.ref.gate.threshold.toString()} needed.</p>
         ) : null}
         <form className="submit-form" onSubmit={(e) => { e.preventDefault(); void submit() }}>
           <label>
@@ -117,14 +117,14 @@ function Submit() {
             <span className="label">text <span className="muted">(optional)</span></span>
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} disabled={!!stage} />
             <span className={`hint${textBytes > TEXT_MAX_BYTES ? ' over' : ''}`}>{textBytes}/{TEXT_MAX_BYTES} bytes</span>
-            <span className="seal-toggle"><input type="checkbox" checked={doSealText} onChange={(e) => setSealText(e.target.checked)} disabled={!!stage} /> seal text (members only)</span>
+            <span className="seal-toggle"><input type="checkbox" checked={doSealText} onChange={(e) => setSealText(e.target.checked)} disabled={!!stage} /> lock text (members only)</span>
           </label>
           <label>
             <span className="label">media <span className="muted">(optional, ≤ {formatBytes(MEDIA_LIMIT_BYTES)}; stored on Filecoin, paid from your wallet)</span></span>
             <input type="file" onChange={(e) => setFile(e.target.files?.[0])} disabled={!!stage} accept="image/*,video/*,audio/*,application/pdf,text/plain,text/markdown,.cbz,.cbr" />
             {file && !fileOk && <span className="hint over">file is over the limit</span>}
             {file && !mimeKnown && <span className="hint">unknown type: stored as a generic file (download only)</span>}
-            <span className="seal-toggle"><input type="checkbox" checked={doSealMedia} onChange={(e) => setSealMedia(e.target.checked)} disabled={!!stage || !file} /> seal media (members only)</span>
+            <span className="seal-toggle"><input type="checkbox" checked={doSealMedia} onChange={(e) => setSealMedia(e.target.checked)} disabled={!!stage || !file} /> lock media (members only)</span>
           </label>
           <p className="exposure">{exposure}</p>
           <p>
