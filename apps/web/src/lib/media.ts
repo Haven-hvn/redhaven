@@ -11,7 +11,7 @@
  * a click attaches to the task already in flight.
  */
 
-import { ENUM_TO_MIME, openAny, type MediaField, type ThreadRecord } from '@fairhaven/board-core'
+import { ENUM_TO_MIME, openAny, resolveMime, type MediaField, type ThreadRecord } from '@fairhaven/board-core'
 import { aesKeyForGate, hasUnlocked, parseGateJson } from './aol'
 import { fetchResumable } from './retrieve'
 import { fetchSealedBytes } from './sealed-fetch'
@@ -252,7 +252,8 @@ export function openMedia(thread: ThreadRecord, m: MediaField): MediaTask {
         clearBytes = await fetchClear(m.fcid, m.size, emit, ctl.signal, m.name)
         void osMediaCachePut(clearKey, clearBytes, { mimeType: mime, encrypted: false })
       }
-      return remember(locator, clearBytes, mime)
+      // Clear bytes are plaintext: sniff fallback applies when enum unknown.
+      return remember(locator, clearBytes, resolveMime(m.mime, clearBytes) ?? mime)
     }
     if (!thread.payload?.gate) throw new Error('sealed media without a gate')
     const pieceKey = mediaCacheKeyFor({ piece: m.piece! })
@@ -286,7 +287,8 @@ export function openMedia(thread: ThreadRecord, m: MediaField): MediaTask {
       void osMediaCacheDelete(pieceKey)
       throw new Error(`opening failed: ${describeError(e)}`)
     }
-    return remember(locator, plain, mime)
+    // Sniff decrypted plaintext only; known record mime always wins.
+    return remember(locator, plain, resolveMime(m.mime, plain) ?? mime)
   })().finally(() => tasks.delete(locator))
   const task: MediaTask = {
     phase,
@@ -307,6 +309,17 @@ export function openMedia(thread: ThreadRecord, m: MediaField): MediaTask {
 export function phaseLabel(p: MediaPhase, fmt: (n: number) => string): string {
   if (p.s === 'fetching') return p.total ? `fetching · ${fmt(p.received)} of ${fmt(p.total)}` : `fetching · ${fmt(p.received)}`
   return `opening · ${p.chunk} of ${p.chunks}`
+}
+
+/** Kind for a resolved mime label (record or sniffed), e.g. after opening. */
+export function mediaKindForLabel(label: string): ReturnType<typeof mediaKind> {
+  if (label.startsWith('image/')) return 'image'
+  if (label.startsWith('video/')) return 'video'
+  if (label.startsWith('audio/')) return 'audio'
+  if (label === 'application/pdf') return 'pdf'
+  if (label.startsWith('text/')) return 'text'
+  if (label.startsWith('application/vnd.comicbook')) return 'comic'
+  return 'file'
 }
 
 /** Short label for a listing thumbnail tile. */

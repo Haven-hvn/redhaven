@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useAccount } from 'wagmi'
 import { ENUM_TO_MIME, type MediaField, type ThreadRecord } from '@fairhaven/board-core'
-import { anyInFlight, canAutoOpen, canOpenNow, foreignHref, getOpened, locatorOf, mediaKind, openMedia, phaseLabel, type MediaPhase, type OpenedMedia } from '@/lib/media'
+import { anyInFlight, canAutoOpen, canOpenNow, foreignHref, getOpened, locatorOf, mediaKind, mediaKindForLabel, openMedia, phaseLabel, type MediaPhase, type OpenedMedia } from '@/lib/media'
 import { formatBytes } from '@/lib/post'
 import { parseGateJson, restoreFromOsBridge, restoreVetKey } from '@/lib/aol'
 import { useSession } from '@/store/session'
@@ -57,7 +57,10 @@ export function MediaView({ thread, media }: { thread: ThreadRecord; media: Medi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locator, version, address])
 
-  if (st.s === 'open') return <Opened media={st.media} kind={kind} {...(media.name !== undefined ? { name: media.name } : {})} size={media.size} />
+  if (st.s === 'open') {
+    const openedKind = !ENUM_TO_MIME[media.mime] && st.media.mime !== 'application/octet-stream' ? mediaKindForLabel(st.media.mime) : kind
+    return <Opened media={st.media} kind={openedKind} {...(media.name !== undefined ? { name: media.name } : {})} size={media.size} />
+  }
   if (foreign) return <FrostText sealedBytes={Math.min(media.size, 4096)} state="foreign" gate={thread.gate} reason={`protocol v${gate?.version ?? '?'}`} foreignHref={foreignHref(thread)} />
   if (st.s === 'failed') {
     if (canOpenNow(thread, media)) {
