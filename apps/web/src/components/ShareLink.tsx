@@ -25,7 +25,7 @@ export function ShareLink({ path, title, label = 'share' }: { path: string; titl
   }
   return (
     <li>
-      <a href="#" onClick={(e) => { e.preventDefault(); void run() }}>{state === 'copied' ? 'copied' : state === 'failed' ? 'copy failed' : label}</a>
+      <a href="#" aria-live="polite" onClick={(e) => { e.preventDefault(); void run() }}>{state === 'copied' ? 'copied' : state === 'failed' ? 'copy failed' : label}</a>
     </li>
   )
 }
