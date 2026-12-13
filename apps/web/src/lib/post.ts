@@ -265,6 +265,9 @@ export interface SubmitArgs {
 /** A submission: subject (public), optional body, optional media. */
 export async function submitThread(a: SubmitArgs): Promise<{ key: string; txHash: string }> {
   const epoch = currentEpoch()
+  // Size-check BEFORE reading into memory: arrayBuffer() on a huge pick
+  // would exhaust the tab before the limit below ever runs.
+  if (a.file && a.file.size > MEDIA_LIMIT_BYTES) throw new Error(`file is over the ${formatBytes(MEDIA_LIMIT_BYTES)} limit`)
   const fileBytes = a.file ? new Uint8Array(await a.file.arrayBuffer()) : undefined
   if (fileBytes && fileBytes.length > MEDIA_LIMIT_BYTES) throw new Error(`file is over the ${formatBytes(MEDIA_LIMIT_BYTES)} limit`)
   const attn = await receiptFor(a.wallet, a.subreddit.ref.gate, a.onProgress)

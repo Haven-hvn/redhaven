@@ -90,7 +90,9 @@ function Submit() {
       const msg =
         raw.includes('user rejected') || raw.includes('user denied') || raw.includes('rejected the request')
           ? 'Cancelled — nothing was signed.'
-          : 'Posting failed — try again'
+          : raw.includes('over the') && e instanceof Error
+            ? e.message.split('\n')[0]
+            : 'Posting failed — try again'
       setError(msg)
       failPending(tempId, msg)
       setStage(null)
