@@ -78,10 +78,16 @@ function HavenOsBridgeSync() {
       // Warm deep link: "Open in Forums" for a file while this window is
       // already open. The comments page resolves subreddit + root by key.
       unsubOpen = bridge.onEvent('openEntity', (data) => {
-        const d = data as { entityKey?: unknown } | null
+        const d = data as { entityKey?: unknown; gateKey?: unknown } | null
         const entityKey = typeof d?.entityKey === 'string' ? d.entityKey : null
         if (entityKey && /^0x[0-9a-fA-F]{64}$/.test(entityKey)) {
           routerRef.current.push(`/comments/?id=${entityKey.toLowerCase()}`)
+          return
+        }
+        const gateKey = typeof d?.gateKey === 'string' ? d.gateKey : null
+        const m = gateKey ? /^gate:(\d+):(0x[0-9a-fA-F]{40}):(\d+)$/.exec(gateKey) : null
+        if (m && BigInt(m[3]) > 0n) {
+          routerRef.current.push(`/r/?s=${encodeURIComponent(gateKey!)}`)
         }
       })
     })()
