@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAccount, useDisconnect } from 'wagmi'
@@ -18,6 +18,12 @@ export function Header({ current }: { current?: string }) {
   const subs = useSession((s) => s.subscriptions)
   const [walletNotice, setWalletNotice] = useState(false)
   const pathname = usePathname()
+  // Standalone visitors get a way into Desktop 98 (where wallet + unlocks are
+  // shared with the other apps); embedded, the desktop chrome already does that.
+  const [standalone, setStandalone] = useState(false)
+  useEffect(() => {
+    setStandalone(window.parent === window)
+  }, [])
 
   return (
     <div id="header">
@@ -28,6 +34,21 @@ export function Header({ current }: { current?: string }) {
           <li><Link href="/subreddits/">all subreddits</Link></li>
           <li>-</li>
           <li><Link href="/random/">random</Link></li>
+          {mounted && standalone && (
+            <>
+              <li>-</li>
+              <li>
+                <a
+                  href="https://web3-desktop.pinme.dev/?app=redhaven"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open inside Desktop 98 — wallet and unlocks shared with every app"
+                >
+                  desktop ↗
+                </a>
+              </li>
+            </>
+          )}
           {mounted && subs.length > 0 && <li className="sep">|</li>}
           {mounted && subs.map((s) => (
             <li key={s}>
