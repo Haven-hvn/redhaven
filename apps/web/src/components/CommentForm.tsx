@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAccount, useWalletClient } from 'wagmi'
 import { TEXT_MAX_BYTES, type ResolvedBoard, type ThreadRecord } from '@fairhaven/board-core'
 import { useMyMembership } from '@/hooks/useSubreddit'
@@ -12,14 +12,44 @@ function utf8Len(s: string): number {
   return new TextEncoder().encode(s).length
 }
 
+/** Unposted comment drafts survive reloads (per subreddit/thread/parent).
+ * Cleared on successful post or when the box is emptied. */
+function loadCommentDraft(key: string): { text: string; seal?: boolean } {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return { text: '' }
+    const p = JSON.parse(raw) as { text?: unknown; seal?: unknown }
+    return {
+      text: typeof p.text === 'string' ? p.text.slice(0, 20000) : '',
+      ...(typeof p.seal === 'boolean' ? { seal: p.seal } : {}),
+    }
+  } catch {
+    return { text: '' }
+  }
+}
+
 /** reddit's comment box, with the per-field sealing choice and a live exposure line. */
 export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel }: { sub: ResolvedBoard; root: ThreadRecord; parent?: string; currentBlock?: number; onDone: () => void; onCancel?: () => void }) {
   const { isConnected } = useAccount()
   const { data: wallet } = useWalletClient()
   const me = useMyMembership(sub.ref.gate)
   const textRef = useRef<HTMLTextAreaElement>(null)
-  const [text, setText] = useState('')
-  const [seal, setSeal] = useState(sub.defaults.sealText)
+  const draftKey = `rh-comment-draft:${sub.ref.slug}:${root.key}:${parent ?? 'root'}`
+  const [draft] = useState(() => loadCommentDraft(draftKey))
+  const [text, setText] = useState(draft.text)
+  const [seal, setSeal] = useState(draft.seal ?? sub.defaults.sealText)
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        if (!text) localStorage.removeItem(draftKey)
+        else localStorage.setItem(draftKey, JSON.stringify({ text, seal }))
+      } catch {
+        // ignore quota/unavailable storage
+      }
+    }, 300)
+    return () => window.clearTimeout(t)
+  }, [draftKey, text, seal])
   const [stage, setStage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { addPending, setPendingStage, resolvePending, failPending, dropPending } = useSession()

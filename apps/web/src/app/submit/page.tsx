@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAccount, useWalletClient } from 'wagmi'
 import { MIME_TO_ENUM, SUBJECT_MAX_BYTES, TEXT_MAX_BYTES } from '@fairhaven/board-core'
@@ -25,6 +25,31 @@ function utf8Len(s: string): number {
   return new TextEncoder().encode(s).length
 }
 
+interface SubmitDraft {
+  subject: string
+  text: string
+  sealText?: boolean
+  sealMedia?: boolean
+}
+
+/** Unposted submission drafts survive reloads (per subreddit; the attached
+ * file can't persist). Cleared on successful post. */
+function loadSubmitDraft(key: string): Partial<SubmitDraft> {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return {}
+    const p = JSON.parse(raw) as Partial<SubmitDraft>
+    const out: Partial<SubmitDraft> = {}
+    if (typeof p.subject === 'string') out.subject = p.subject.slice(0, 500)
+    if (typeof p.text === 'string') out.text = p.text.slice(0, 20000)
+    if (typeof p.sealText === 'boolean') out.sealText = p.sealText
+    if (typeof p.sealMedia === 'boolean') out.sealMedia = p.sealMedia
+    return out
+  } catch {
+    return {}
+  }
+}
+
 function Submit() {
   const params = useSearchParams()
   const router = useRouter()
@@ -35,11 +60,25 @@ function Submit() {
   const { data: wallet } = useWalletClient()
   const me = useMyMembership(sub.data?.ref.gate)
   const subjRef = useRef<HTMLInputElement>(null)
-  const [subject, setSubject] = useState('')
-  const [text, setText] = useState('')
+  const draftKey = `rh-submit-draft:${s ?? 'none'}`
+  const [draft] = useState<Partial<SubmitDraft>>(() => loadSubmitDraft(draftKey))
+  const [subject, setSubject] = useState(draft.subject ?? '')
+  const [text, setText] = useState(draft.text ?? '')
   const [file, setFile] = useState<File | undefined>(undefined)
-  const [sealText, setSealText] = useState<boolean | undefined>(undefined)
-  const [sealMedia, setSealMedia] = useState<boolean | undefined>(undefined)
+  const [sealText, setSealText] = useState<boolean | undefined>(draft.sealText)
+  const [sealMedia, setSealMedia] = useState<boolean | undefined>(draft.sealMedia)
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        if (!subject && !text) localStorage.removeItem(draftKey)
+        else localStorage.setItem(draftKey, JSON.stringify({ subject, text, sealText, sealMedia }))
+      } catch {
+        // ignore quota/unavailable storage
+      }
+    }, 300)
+    return () => window.clearTimeout(t)
+  }, [draftKey, subject, text, sealText, sealMedia])
   const [stage, setStage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const addPending = useSession((x) => x.addPending)
@@ -84,6 +123,11 @@ function Submit() {
     try {
       const res = await submitThread({ wallet: wallet as unknown as BrowserWallet, subreddit: sr, subject: subject.trim(), text, sealText: doSealText, ...(file ? { file } : {}), sealMedia: doSealMedia, onProgress: (p) => { setStage(writeProgressLabel(p)); setPendingStage(tempId, p.stage) } })
       resolvePending(tempId, res.key)
+      try {
+        localStorage.removeItem(draftKey)
+      } catch {
+        // ignore unavailable storage
+      }
       router.push(commentsPath(sr.ref.slug, res.key))
     } catch (e) {
       const raw = e instanceof Error ? e.message.toLowerCase() : ''
