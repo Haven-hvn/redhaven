@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useAccount, useWalletClient } from 'wagmi'
 import { TEXT_MAX_BYTES, type ResolvedBoard, type ThreadRecord } from '@fairhaven/board-core'
 import { useMyMembership } from '@/hooks/useSubreddit'
@@ -17,6 +17,7 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
   const { isConnected } = useAccount()
   const { data: wallet } = useWalletClient()
   const me = useMyMembership(sub.ref.gate)
+  const textRef = useRef<HTMLTextAreaElement>(null)
   const [text, setText] = useState('')
   const [seal, setSeal] = useState(sub.defaults.sealText)
   const [stage, setStage] = useState<string | null>(null)
@@ -63,12 +64,13 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
       setError(msg)
       failPending(tempId, msg)
       setStage(null)
+      textRef.current?.focus()
     }
   }
 
   return (
     <form className="usertext" onSubmit={(e) => { e.preventDefault(); void submit() }}>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder={parent ? 'reply' : 'leave a comment'} disabled={!!stage} aria-label="comment text" />
+      <textarea ref={textRef} value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder={parent ? 'reply' : 'leave a comment'} disabled={!!stage} aria-label="comment text" />
       <div className="usertext-buttons">
         <button type="submit" disabled={!text.trim() || over || !!stage}>{stage ?? 'save'}</button>
         {onCancel && <button type="button" onClick={onCancel} disabled={!!stage}>cancel</button>}
