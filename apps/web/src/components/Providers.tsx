@@ -1,7 +1,7 @@
 'use client'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cookieToInitialState, WagmiProvider, useAccount, type Config } from 'wagmi'
 import { connect, disconnect, getConnection } from '@wagmi/core'
@@ -102,6 +102,29 @@ function HavenOsBridgeSync() {
   return null
 }
 
+/**
+ * Reports the current in-app route (path + query) to the Desktop 98 host so
+ * a restored session reopens this board at the same page instead of the
+ * front door. Best-effort: only embedded, only to the referrer origin.
+ */
+function RouteReporter() {
+  const pathname = usePathname()
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.self === window.top) return
+    try {
+      const origin = document.referrer ? new URL(document.referrer).origin : ''
+      if (!origin || origin === window.location.origin) return
+      window.parent.postMessage(
+        { type: 'HAVEN_OS_ROUTE', path: `${pathname}${window.location.search}` },
+        origin,
+      )
+    } catch {
+      // Restoring the exact page is a nicety, never a blocker.
+    }
+  }, [pathname])
+  return null
+}
+
 /** Drop every decrypted byte and in-memory key when the wallet disconnects or switches accounts. */
 function SecurityCleanup() {
   const { address, isConnected } = useAccount()
@@ -136,6 +159,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <WagmiProvider config={wagmiConfig as Config} initialState={initialState}>
       <QueryClientProvider client={qc}>
         <HavenOsBridgeSync />
+        <RouteReporter />
         <SecurityCleanup />
         {children}
       </QueryClientProvider>
