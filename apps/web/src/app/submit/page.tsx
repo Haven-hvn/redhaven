@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAccount, useWalletClient } from 'wagmi'
 import { MIME_TO_ENUM, SUBJECT_MAX_BYTES, TEXT_MAX_BYTES } from '@fairhaven/board-core'
@@ -34,6 +34,7 @@ function Submit() {
   const { isConnected } = useAccount()
   const { data: wallet } = useWalletClient()
   const me = useMyMembership(sub.data?.ref.gate)
+  const subjRef = useRef<HTMLInputElement>(null)
   const [subject, setSubject] = useState('')
   const [text, setText] = useState('')
   const [file, setFile] = useState<File | undefined>(undefined)
@@ -93,6 +94,7 @@ function Submit() {
       setError(msg)
       failPending(tempId, msg)
       setStage(null)
+      subjRef.current?.focus()
     }
   }
 
@@ -114,7 +116,7 @@ function Submit() {
         <form className="submit-form" onSubmit={(e) => { e.preventDefault(); void submit() }}>
           <label>
             <span className="label">title</span>
-            <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} disabled={!!stage} required />
+            <input ref={subjRef} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} disabled={!!stage} required />
             <span className={`hint${subjectBytes > SUBJECT_MAX_BYTES ? ' over' : ''}`}>{subjectBytes}/{SUBJECT_MAX_BYTES} bytes · always public</span>
           </label>
           <label>
