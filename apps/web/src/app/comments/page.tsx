@@ -27,6 +27,7 @@ import { clockFrom, blockUnix } from '@/lib/time'
 import { shortAddress, timeAgo, inFuture } from '@/lib/format'
 import { deleteRecord } from '@/lib/post'
 import { foreignHref } from '@/lib/media'
+import { openForeignEntity } from '@/lib/desktop'
 
 export default function CommentsPage() {
   return (
@@ -142,7 +143,7 @@ function Submission({ root, sr, clock, onDeleted }: { root: import('@fairhaven/b
           <Link href={userPath(root.owner)} className="author" title={root.owner}>{shortAddress(root.owner)}</Link>
           {you && <span className="you-tag"> (you)</span>}
           {' · '}<span title={describeAttestation(root.payload?.attn !== undefined ? 'verified' : 'missing')}>{attestationLabel(root.payload?.attn !== undefined ? 'verified' : 'missing')}</span>
-          {root.source === 'haven' && <span className="muted"> · published by another app on this desktop{foreignHref(root) && <> · <a href={foreignHref(root)} target="_blank" rel="noreferrer noopener">open the other app</a></>}</span>}
+          {root.source === 'haven' && <span className="muted"> · published by another app on this desktop{foreignHref(root) && <> · <a href={foreignHref(root)} target="_blank" rel="noreferrer noopener" onClick={(e) => { e.preventDefault(); void openForeignEntity(root.key, foreignHref(root)) }}>open the other app</a></>}</span>}
         </p>
         <div className="expando">
           {media && <MediaView thread={root} media={media} />}

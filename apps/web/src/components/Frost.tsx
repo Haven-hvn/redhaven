@@ -9,6 +9,7 @@ import { tokenIdentity } from '@/lib/evm'
 import { fmtTokenAmount } from '@/lib/format'
 import { ArrowUpRight, Lock, XMark } from './Icons'
 import { env } from '@/lib/env'
+import { entityKeyFromWatchHref, openForeignEntity } from '@/lib/desktop'
 import { modal } from '@/lib/wallet'
 
 export interface FrostAction {
@@ -33,7 +34,7 @@ export function useFrostAction(gate: BoardGate, state: 'locked' | 'unlocking' | 
   const toGate = () => document.getElementById('gate')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   if (!mounted) return { label: 'members only', verb: '', run: () => undefined }
-  if (state === 'foreign') { const href = foreignHref && foreignHref.startsWith('http') ? foreignHref : env.havenDappUrl || undefined; return { label: `locked by another app (${reason ?? 'newer lock format'})`, verb: href ? 'open source app' : '', run: href ? () => window.open(href, '_blank', 'noreferrer') : () => undefined } }
+  if (state === 'foreign') { const href = foreignHref && foreignHref.startsWith('http') ? foreignHref : env.havenDappUrl || undefined; return { label: `locked by another app (${reason ?? 'newer lock format'})`, verb: href ? 'open source app' : '', run: href ? () => void openForeignEntity(entityKeyFromWatchHref(href), href) : () => undefined } }
   if (state === 'failed') return { label: `could not open: ${reason ?? 'unknown error'}`, verb: 'retry', run: () => void unlock() }
   if (state === 'unlocking' || busy) return { label: busy ?? 'opening…', verb: '', run: () => undefined }
   if (!isConnected) return { label: `members only · ${need}`, verb: 'connect wallet', run: () => (modal ? modal.open() : toGate()) }
