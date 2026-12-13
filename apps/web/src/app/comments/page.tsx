@@ -45,7 +45,9 @@ function Comments() {
   const sortParam = params.get('sort')
   const sort: CommentSort = isCommentSort(sortParam) ? sortParam : 'best'
   const sub = useResolvedSubreddit(s)
-  const fallback = useSubredditFromRoot(id, !sub.isLoading && !sub.isError && sub.data === null)
+  // `== null`: with no slug the subreddit query is disabled (data undefined)
+  // and the from-root fallback must still run for bare ?id= deep links.
+  const fallback = useSubredditFromRoot(id, !sub.isLoading && !sub.isError && sub.data == null)
   const sr = sub.data ?? fallback.data?.sub
   const submission = useSubmission(sr, id, fallback.data?.raw)
   const block = useCurrentBlock()
@@ -60,11 +62,19 @@ function Comments() {
     el?.classList.add('target')
   }, [submission.data])
 
-  if (!s || !id) return <Page><p className="empty">No submission given.</p></Page>
+  if (!id) return <Page><p className="empty">No submission given.</p></Page>
   if (sub.isError) return <Page><RateLimitNotice error={sub.error} /></Page>
-  if (submission.isError) return <Page current={s}><RateLimitNotice error={submission.error} /></Page>
-  if (sub.isLoading || fallback.isLoading || submission.isLoading) return <Page current={s}><p className="empty">loading…</p></Page>
-  if (!sr) return <Page current={s}><p className="empty">Unknown subreddit.</p></Page>
+  if (submission.isError) return <Page current={s ?? undefined}><RateLimitNotice error={submission.error} /></Page>
+  if (sub.isLoading || fallback.isLoading || submission.isLoading) return <Page current={s ?? undefined}><p className="empty">loading…</p></Page>
+  if (!sr) return <Page current={s ?? undefined}><p className="empty">Unknown subreddit.</p></Page>
+  // Deep-linking a comment (Desktop 98 "open this file in Forums") lands here
+  // with the comment's key: send it to the root submission, anchored on the
+  // comment, instead of a gone-post dead end.
+  const rootRefAttr = fallback.data?.raw.attributes?.root_ref
+  if (typeof rootRefAttr === 'string' && rootRefAttr.toLowerCase() !== id) {
+    router.replace(commentsPath(sr.ref.slug, rootRefAttr.toLowerCase(), id))
+    return null
+  }
   if (submission.data === null || submission.data?.rootHidden) {
     return (
       <Page current={sr.ref.slug}>

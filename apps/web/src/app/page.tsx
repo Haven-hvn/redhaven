@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { Suspense } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useRef } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { isListingSort, type ListingSort } from '@redhaven/vote-core'
 import { useFrontpage, subredditOf } from '@/hooks/useSubreddit'
 import { useOpenVotesMany } from '@/hooks/useVotes'
@@ -26,6 +26,17 @@ export default function FrontPage() {
 
 function Front() {
   const params = useSearchParams()
+  const router = useRouter()
+  // Desktop 98 deep link (?entityKey=… on a cold open): go straight to that
+  // submission; the comments page resolves the subreddit from the key alone.
+  const deepLinkedRef = useRef(false)
+  useEffect(() => {
+    const entityKey = params.get('entityKey')
+    if (!entityKey || deepLinkedRef.current) return
+    if (!/^0x[0-9a-fA-F]{64}$/.test(entityKey)) return
+    deepLinkedRef.current = true
+    router.replace(`/comments/?id=${entityKey.toLowerCase()}`)
+  }, [params, router])
   const sortParam = params.get('sort')
   const sort: ListingSort = isListingSort(sortParam) ? sortParam : 'hot'
   const page = parsePage(params.get('p'))
