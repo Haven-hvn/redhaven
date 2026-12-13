@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'Forums',
   description: 'Shared posts sorted by votes into topics. Connect a wallet only if you want to post or vote.',
   icons: { icon: '/icon.svg' },
+  manifest: '/manifest.webmanifest',
   openGraph: {
     title: 'Forums',
     description: 'Shared posts sorted by votes into topics. Connect a wallet only if you want to post or vote.',

@@ -1,0 +1,19 @@
+{
+  "name": "Forums",
+  "short_name": "Forums",
+  "description": "Shared posts sorted by votes into topics. Connect a wallet only if you want to post or vote.",
+  "id": ".",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "theme_color": "#000080",
+  "background_color": "#000080",
+  "icons": [
+    {
+      "src": "og.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
