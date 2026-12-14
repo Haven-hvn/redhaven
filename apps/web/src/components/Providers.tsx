@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cookieToInitialState, WagmiProvider, useAccount, type Config } from 'wagmi'
 import { connect, disconnect, getConnection } from '@wagmi/core'
 import { injected } from '@wagmi/connectors'
-import { wagmiConfig } from '@/lib/wallet'
+import { getCurrentWagmiConfig, initialWagmiConfig, registerWagmiConfigSwap } from '@/lib/wallet'
 import { loadPersisted, persistQueryCache } from '@/lib/persist'
 import { forgetKeys } from '@/lib/aol'
 import { clearOpened } from '@/lib/media'
@@ -39,7 +39,7 @@ function HavenOsBridgeSync() {
 
       const syncWallet = async (addr: string | null) => {
         if (cancelled) return
-        const conn = getConnection(wagmiConfig as Config)
+        const conn = getConnection(getCurrentWagmiConfig() as Config)
         if (addr) {
           if (conn.address?.toLowerCase() === addr.toLowerCase()) return
           const connector = injected({
@@ -49,12 +49,12 @@ function HavenOsBridgeSync() {
               provider: bridge.provider as never,
             }),
           })
-          await connect(wagmiConfig as Config, { connector }).catch(() => undefined)
+          await connect(getCurrentWagmiConfig() as Config, { connector }).catch(() => undefined)
         } else if (conn.isConnected && conn.connector?.id === 'haven-os-bridge') {
           forgetKeys()
           clearOpened()
           forgetLiveSessions()
-          await disconnect(wagmiConfig as Config).catch(() => undefined)
+          await disconnect(getCurrentWagmiConfig() as Config).catch(() => undefined)
         }
       }
 
@@ -217,10 +217,17 @@ export function Providers({ children }: { children: ReactNode }) {
     loadPersisted(c)
     return c
   })
-  const [initialState] = useState(() => cookieToInitialState(wagmiConfig as Config, getClientCookies()))
+  const [initialState] = useState(() => cookieToInitialState(initialWagmiConfig as Config, getClientCookies()))
   useEffect(() => persistQueryCache(qc), [qc])
+  // Boot on the plain injected-only config; the first standalone Connect
+  // click lazily swaps in the AppKit adapter's config (lib/wallet).
+  const [wagmiCfg, setWagmiCfg] = useState(initialWagmiConfig)
+  useEffect(() => {
+    registerWagmiConfigSwap(setWagmiCfg)
+    return () => registerWagmiConfigSwap(null)
+  }, [])
   return (
-    <WagmiProvider config={wagmiConfig as Config} initialState={initialState}>
+    <WagmiProvider config={wagmiCfg as Config} initialState={initialState}>
       <QueryClientProvider client={qc}>
         <HavenOsBridgeSync />
         <RouteReporter />

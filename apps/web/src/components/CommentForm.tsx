@@ -6,7 +6,7 @@ import { TEXT_MAX_BYTES, type ResolvedBoard, type ThreadRecord } from '@fairhave
 import { useMyMembership } from '@/hooks/useSubreddit'
 import { submitComment, writeProgressLabel, type BrowserWallet } from '@/lib/post'
 import { useSession } from '@/store/session'
-import { modal } from '@/lib/wallet'
+import { openWalletModal } from '@/lib/wallet'
 
 function utf8Len(s: string): number {
   return new TextEncoder().encode(s).length
@@ -60,7 +60,7 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
     return (
       <div className="usertext">
         <p className="muted">
-          <a href="#" onClick={(e) => { e.preventDefault(); modal?.open() }}>connect a wallet</a> to comment.
+          <a href="#" onClick={(e) => { e.preventDefault(); void openWalletModal() }}>connect a wallet</a> to comment.
         </p>
       </div>
     )

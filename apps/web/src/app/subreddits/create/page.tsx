@@ -9,7 +9,7 @@ import { Page } from '@/components/Page'
 import { SideBox } from '@/components/Sidebar'
 import { createBoard, writeProgressLabel, type BrowserWallet } from '@/lib/post'
 import { subredditPath } from '@/lib/paths'
-import { modal } from '@/lib/wallet'
+import { openWalletModal } from '@/lib/wallet'
 
 export default function CreatePage() {
   return (
@@ -73,7 +73,7 @@ function Create() {
     <Page side={side}>
       <div className="submit-page">
         <h1>create a subreddit</h1>
-        {!isConnected && <p><a href="#" onClick={(e) => { e.preventDefault(); modal?.open() }}>connect a wallet</a> to create one.</p>}
+        {!isConnected && <p><a href="#" onClick={(e) => { e.preventDefault(); void openWalletModal() }}>connect a wallet</a> to create one.</p>}
         <form className="submit-form" onSubmit={(e) => { e.preventDefault(); void submit() }}>
           <label>
             <span className="label">name</span>

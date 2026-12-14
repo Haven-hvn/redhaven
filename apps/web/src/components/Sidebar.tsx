@@ -10,7 +10,7 @@ import { useVoteStatus } from '@/hooks/useVotes'
 import { voteEngine } from '@/lib/votes/engine'
 import { assetInfo, formatUsd } from '@/lib/asset'
 import { tokenIdentity } from '@/lib/evm'
-import { modal } from '@/lib/wallet'
+import { openWalletModal } from '@/lib/wallet'
 import { submitPath } from '@/lib/paths'
 import { fmtTokenAmount, shortAddress, inFuture, pluralize } from '@/lib/format'
 import { useSession } from '@/store/session'
@@ -103,7 +103,7 @@ export function AboutSubreddit({ sub, submissions }: { sub: ResolvedBoard; submi
         {submissions !== undefined && <p className="muted">{pluralize(submissions, 'live submission')}</p>}
         {!mounted ? null : !isConnected ? (
           <p>
-            <a href="#" onClick={(e) => { e.preventDefault(); modal?.open() }}>connect wallet</a> to post, comment and vote.
+            <a href="#" onClick={(e) => { e.preventDefault(); void openWalletModal() }}>connect wallet</a> to post, comment and vote.
           </p>
         ) : me.isLoading ? (
           <p className="muted">checking your balance…</p>

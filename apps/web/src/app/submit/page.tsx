@@ -10,7 +10,7 @@ import { AboutSubreddit } from '@/components/Sidebar'
 import { RateLimitNotice } from '@/components/RateLimitNotice'
 import { MEDIA_LIMIT_BYTES, formatBytes, submitThread, writeProgressLabel, type BrowserWallet } from '@/lib/post'
 import { commentsPath, submitPath } from '@/lib/paths'
-import { modal } from '@/lib/wallet'
+import { openWalletModal } from '@/lib/wallet'
 import { useSession } from '@/store/session'
 
 export default function SubmitPage() {
@@ -155,7 +155,7 @@ function Submit() {
       <div className="submit-page">
         <h1>submit to r/{sr.ref.slug}</h1>
         {!isConnected ? (
-          <p><a href="#" onClick={(e) => { e.preventDefault(); modal?.open() }}>connect a wallet</a> that holds this topic's token to post.</p>
+          <p><a href="#" onClick={(e) => { e.preventDefault(); void openWalletModal() }}>connect a wallet</a> that holds this topic's token to post.</p>
         ) : me.data && !me.data.member ? (
           <p className="error">only members can post here · you hold {me.data.balance.toString()} of the {sr.ref.gate.threshold.toString()} needed.</p>
         ) : null}

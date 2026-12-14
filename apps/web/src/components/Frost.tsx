@@ -10,7 +10,7 @@ import { fmtTokenAmount } from '@/lib/format'
 import { ArrowUpRight, Lock, XMark } from './Icons'
 import { env } from '@/lib/env'
 import { entityKeyFromWatchHref, openForeignEntity } from '@/lib/desktop'
-import { modal } from '@/lib/wallet'
+import { openWalletModal } from '@/lib/wallet'
 
 export interface FrostAction {
   label: string
@@ -37,7 +37,7 @@ export function useFrostAction(gate: BoardGate, state: 'locked' | 'unlocking' | 
   if (state === 'foreign') { const href = foreignHref && foreignHref.startsWith('http') ? foreignHref : env.havenDappUrl || undefined; return { label: `locked by another app (${reason ?? 'newer lock format'})`, verb: href ? 'open source app' : '', run: href ? () => void openForeignEntity(entityKeyFromWatchHref(href), href) : () => undefined } }
   if (state === 'failed') return { label: `could not open: ${reason ?? 'unknown error'}`, verb: 'retry', run: () => void unlock() }
   if (state === 'unlocking' || busy) return { label: busy ?? 'opening…', verb: '', run: () => undefined }
-  if (!isConnected) return { label: `members only · ${need}`, verb: 'connect wallet', run: () => (modal ? modal.open() : toGate()) }
+  if (!isConnected) return { label: `members only · ${need}`, verb: 'connect wallet', run: () => { void openWalletModal().then((ok) => { if (!ok) toGate() }) } }
   if (me.isLoading) return { label: `members only · ${need}`, verb: 'checking…', run: toGate }
   if (me.data?.member) return { label: 'members only · you hold the token', verb: canUnlock ? 'sign to unlock (no gas, once a month)' : 'unlock', run: () => void unlock() }
   return { label: `members only · you hold ${me.data?.balance.toString() ?? '0'} of ${gate.threshold.toString()} ${token}`, verb: `get ${token}`, run: toGate }

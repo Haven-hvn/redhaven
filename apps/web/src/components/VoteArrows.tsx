@@ -4,7 +4,7 @@ import type { BoardGate } from '@fairhaven/board-core'
 import { useVote } from '@/hooks/useVotes'
 import { useMounted } from '@/hooks/useMounted'
 import { useMyMembership } from '@/hooks/useSubreddit'
-import { modal } from '@/lib/wallet'
+import { openWalletModal } from '@/lib/wallet'
 import { compactNumber } from '@/lib/format'
 
 /**
@@ -21,7 +21,7 @@ export function VoteArrows({ gate, target, dim }: { gate: BoardGate; target: str
 
   const act = async (dir: 1 | -1) => {
     if (!connected) {
-      modal?.open()
+      void openWalletModal()
       return
     }
     if (!member) return

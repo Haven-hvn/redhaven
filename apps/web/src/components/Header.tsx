@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useAccount, useDisconnect } from 'wagmi'
 import { useMounted } from '@/hooks/useMounted'
 import { useSession } from '@/store/session'
-import { modal } from '@/lib/wallet'
+import { openWalletModal } from '@/lib/wallet'
 import { shortAddress } from '@/lib/format'
 import { subredditPath, userPath } from '@/lib/paths'
 
@@ -87,7 +87,7 @@ export function Header({ current }: { current?: string }) {
         ) : (
           <span className="user">
             Want to vote or post?{' '}
-            <a href="#" onClick={(e) => { e.preventDefault(); modal ? modal.open() : setWalletNotice(true) }}>
+            <a href="#" onClick={(e) => { e.preventDefault(); void openWalletModal().then((ok) => { if (!ok) setWalletNotice(true) }) }}>
               connect wallet
             </a>
             {walletNotice && <span className="error" role="alert"> Wallet connection isn\'t available here right now — please try again later.</span>}
