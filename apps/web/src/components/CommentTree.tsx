@@ -2,7 +2,7 @@
 import { Lock } from './Icons'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAccount, useWalletClient } from 'wagmi'
 import type { BlockClock, HiddenReason, PostRecord, ResolvedBoard, ThreadRecord } from '@fairhaven/board-core'
 import { buildTree, compareComments, type CommentNode, type CommentSort, type TreeInput } from '@redhaven/vote-core'
@@ -86,6 +86,13 @@ function CommentView({ node, p }: { node: CommentNode<Node>; p: CommentTreeProps
   const [revealed, setRevealed] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [delError, setDelError] = useState<string | null>(null)
+  // Two-step confirm (native confirm() is blocked in the desktop sandbox).
+  const [confirmDel, setConfirmDel] = useState(false)
+  useEffect(() => {
+    if (!confirmDel) return
+    const t = window.setTimeout(() => setConfirmDel(false), 4000)
+    return () => window.clearTimeout(t)
+  }, [confirmDel])
   const open = useOpenText(post, p.sub.ref.gate)
   const you = !!address && address.toLowerCase() === post.owner
   const created = node.item.createdUnix
@@ -106,7 +113,11 @@ function CommentView({ node, p }: { node: CommentNode<Node>; p: CommentTreeProps
 
   const del = async () => {
     if (!wallet || deleting) return
-    if (!confirm('Delete this comment? Only you can; it is removed for everyone.')) return
+    if (!confirmDel) {
+      setConfirmDel(true)
+      return
+    }
+    setConfirmDel(false)
     setDeleting(true)
     setDelError(null)
     try {
@@ -144,7 +155,7 @@ function CommentView({ node, p }: { node: CommentNode<Node>; p: CommentTreeProps
               <ShareLink path={commentsPath(p.sub.ref.slug, p.root.key, post.key)} title="comment" />
               <li><a href="#" onClick={(e) => { e.preventDefault(); setReplying(!replying) }}>reply</a></li>
               <HideMenu owner={post.owner} gate={p.sub.ref.gate} />
-              {you && wallet && <li><a href="#" onClick={(e) => { e.preventDefault(); void del() }}>{deleting ? 'deleting…' : 'delete'}</a>{delError && <span className="error" role="alert"> {delError}</span>}</li>}
+              {you && wallet && <li><a href="#" title={confirmDel ? 'Click again to delete this comment for everyone' : 'Delete this comment (only you can; removed for everyone)'} onClick={(e) => { e.preventDefault(); void del() }}>{deleting ? 'deleting…' : confirmDel ? 'really delete?' : 'delete'}</a>{delError && <span className="error" role="alert"> {delError}</span>}</li>}
             </ul>
             {replying && <CommentForm sub={p.sub} root={p.root} parent={post.key} {...(p.currentBlock !== undefined ? { currentBlock: p.currentBlock } : {})} onDone={() => { setReplying(false); p.onChanged() }} onCancel={() => setReplying(false)} />}
           </>

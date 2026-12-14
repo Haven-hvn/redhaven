@@ -38,8 +38,15 @@ export default function PrefsPage() {
   }, [])
   const now = Math.floor(Date.now() / 1000)
 
+  // Two-step confirm (native confirm() is blocked in the desktop sandbox).
+  const [confirmClear, setConfirmClear] = useState(false)
+  useEffect(() => {
+    if (!confirmClear) return
+    const t = window.setTimeout(() => setConfirmClear(false), 4000)
+    return () => window.clearTimeout(t)
+  }, [confirmClear])
+
   const clearAll = async () => {
-    if (!confirm('Clear all local data? Your votes, sessions, saved pages and filters are removed from this browser. Nothing online changes.')) return
     await voteDb.clearAll()
     forgetWrapKey()
     forgetKeys()
@@ -117,7 +124,23 @@ export default function PrefsPage() {
         )}
 
         <h2>local data</h2>
-        <p><button type="button" onClick={() => void clearAll()}>clear all local data</button></p>
+        <p>
+          <button
+            type="button"
+            title="Removes votes, sessions, saved pages and filters from this browser. Nothing online changes."
+            onClick={() => {
+              if (!confirmClear) {
+                setConfirmClear(true)
+                return
+              }
+              setConfirmClear(false)
+              void clearAll()
+            }}
+          >
+            {confirmClear ? 'really clear all local data?' : 'clear all local data'}
+          </button>
+          {confirmClear && <span className="muted small"> Click again to remove your votes, sessions, saved pages and filters from this browser. Nothing online changes.</span>}
+        </p>
       </div>
     </Page>
   )

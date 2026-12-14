@@ -119,9 +119,20 @@ function Submission({ root, sr, clock, onDeleted }: { root: import('@fairhaven/b
   const media = root.payload?.media
   const sealedLen = root.payload && 'sealed' in root.payload.text ? Math.floor((root.payload.text.sealed.length * 3) / 4) : 256
   const [delError, setDelError] = useState<string | null>(null)
+  // Two-step confirm (native confirm() is blocked in the desktop sandbox).
+  const [confirmDel, setConfirmDel] = useState(false)
+  useEffect(() => {
+    if (!confirmDel) return
+    const t = window.setTimeout(() => setConfirmDel(false), 4000)
+    return () => window.clearTimeout(t)
+  }, [confirmDel])
   const del = async () => {
     if (!wallet) return
-    if (!confirm('Delete this submission? Only you can; it is removed for everyone, comments expire with it.')) return
+    if (!confirmDel) {
+      setConfirmDel(true)
+      return
+    }
+    setConfirmDel(false)
     setDelError(null)
     try {
       await deleteRecord(wallet as never, root.key)
@@ -152,7 +163,7 @@ function Submission({ root, sr, clock, onDeleted }: { root: import('@fairhaven/b
         <ul className="flat-list buttons">
           <ShareLink path={commentsPath(sr.ref.slug, root.key)} title={root.subject} />
           <HideMenu owner={root.owner} gate={sr.ref.gate} />
-          {you && wallet && root.source === 'board' && <li><a href="#" onClick={(e) => { e.preventDefault(); void del() }}>delete</a>{delError && <span className="error" role="alert"> {delError}</span>}</li>}
+          {you && wallet && root.source === 'board' && <li><a href="#" title={confirmDel ? 'Click again to delete this submission for everyone; its comments expire with it' : 'Delete this submission (only you can; removed for everyone)'} onClick={(e) => { e.preventDefault(); void del() }}>{confirmDel ? 'really delete?' : 'delete'}</a>{delError && <span className="error" role="alert"> {delError}</span>}</li>}
         </ul>
       </div>
     </div>
