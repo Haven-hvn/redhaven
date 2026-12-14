@@ -176,6 +176,17 @@ function Submit() {
               e.currentTarget.requestSubmit()
             }
           }}
+          onPaste={(e) => {
+            // Paste-to-attach (screenshots land on the clipboard as files):
+            // hijack only when there's no plain text to paste into the field.
+            const file = e.clipboardData.files?.[0]
+            if (!file || stage) return
+            const target = e.target as HTMLElement
+            const typingText = target instanceof HTMLTextAreaElement || target.isContentEditable
+            if (typingText && e.clipboardData.getData('text/plain')) return
+            e.preventDefault()
+            setFile(file)
+          }}
         >
           <label>
             <span className="label">title</span>
