@@ -40,15 +40,22 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
   const [seal, setSeal] = useState(draft.seal ?? sub.defaults.sealText)
 
   useEffect(() => {
-    const t = window.setTimeout(() => {
+    const write = () => {
       try {
         if (!text) localStorage.removeItem(draftKey)
         else localStorage.setItem(draftKey, JSON.stringify({ text, seal }))
       } catch {
         // ignore quota/unavailable storage
       }
-    }, 300)
-    return () => window.clearTimeout(t)
+    }
+    const t = window.setTimeout(write, 300)
+    // Flush on pagehide so closing the tab inside the debounce window
+    // doesn't lose the last keystrokes.
+    window.addEventListener('pagehide', write)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('pagehide', write)
+    }
   }, [draftKey, text, seal])
   const [stage, setStage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
