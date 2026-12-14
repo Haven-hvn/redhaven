@@ -166,7 +166,17 @@ function Submit() {
         ) : me.data && !me.data.member ? (
           <p className="error">only members can post here · you hold {me.data.balance.toString()} of the {sr.ref.gate.threshold.toString()} needed.</p>
         ) : null}
-        <form className="submit-form" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+        <form
+          className="submit-form"
+          onSubmit={(e) => { e.preventDefault(); void submit() }}
+          onKeyDown={(e) => {
+            // ⌘/Ctrl+Enter posts from anywhere in the form.
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+              e.preventDefault()
+              e.currentTarget.requestSubmit()
+            }
+          }}
+        >
           <label>
             <span className="label">title</span>
             <input ref={subjRef} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} disabled={!!stage} required />

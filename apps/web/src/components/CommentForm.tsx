@@ -107,7 +107,22 @@ export function CommentForm({ sub, root, parent, currentBlock, onDone, onCancel 
 
   return (
     <form className="usertext" onSubmit={(e) => { e.preventDefault(); void submit() }}>
-      <textarea ref={textRef} value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder={parent ? 'reply' : 'leave a comment'} disabled={!!stage} aria-label="comment text" />
+      <textarea
+        ref={textRef}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          // ⌘/Ctrl+Enter posts (plain Enter stays a newline in the comment box).
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault()
+            e.currentTarget.form?.requestSubmit()
+          }
+        }}
+        rows={6}
+        placeholder={parent ? 'reply' : 'leave a comment'}
+        disabled={!!stage}
+        aria-label="comment text"
+      />
       <div className="usertext-buttons">
         <button type="submit" disabled={!text.trim() || over || !!stage}>{stage ?? 'save'}</button>
         {onCancel && <button type="button" onClick={onCancel} disabled={!!stage}>cancel</button>}
