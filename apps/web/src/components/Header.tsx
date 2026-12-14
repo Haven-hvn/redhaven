@@ -31,7 +31,7 @@ export function Header({ current }: { current?: string }) {
         <ul className="sr-bar">
           <li><Link href="/" className={current === undefined ? 'selected' : ''} aria-current={current === undefined ? 'page' : undefined}>front</Link></li>
           <li>-</li>
-          <li><Link href="/subreddits/">all subreddits</Link></li>
+          <li><Link href="/subreddits/" aria-current={pathname?.startsWith('/subreddits') ? 'page' : undefined}>all subreddits</Link></li>
           <li>-</li>
           <li><Link href="/random/">random</Link></li>
           {mounted && standalone && (
