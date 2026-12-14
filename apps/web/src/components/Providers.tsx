@@ -171,6 +171,7 @@ function ScrollRestorer() {
       saveTimer = window.setTimeout(save, 200)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pagehide', save)
 
     let cancelled = false
     let tries = 0
@@ -203,6 +204,7 @@ function ScrollRestorer() {
       window.clearTimeout(saveTimer)
       window.clearInterval(timer)
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('pagehide', save)
       window.removeEventListener('wheel', userMoved)
       window.removeEventListener('touchmove', userMoved)
       save()
