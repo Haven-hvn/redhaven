@@ -76,8 +76,11 @@ export function persistQueryCache(qc: QueryClient): () => void {
     if (timer) clearTimeout(timer)
     timer = setTimeout(save, 1000)
   })
+  // Flush on pagehide: a tab close inside the 1s debounce shouldn't lose the cache.
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', save)
   return () => {
     if (timer) clearTimeout(timer)
+    if (typeof window !== 'undefined') window.removeEventListener('pagehide', save)
     unsub()
   }
 }
