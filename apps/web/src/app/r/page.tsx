@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { isListingSort, type ListingSort } from '@redhaven/vote-core'
 import { useListing, useResolvedSubreddit } from '@/hooks/useSubreddit'
@@ -31,6 +31,11 @@ function Subreddit() {
   const sub = useResolvedSubreddit(s)
   const { index, currentBlock, loadMore } = useListing(sub.data)
   useOpenVotes(sub.data?.ref.gate)
+
+  useEffect(() => {
+    document.title = sub.data ? `${sub.data.ref.slug} — Forums` : 'Forums'
+    return () => { document.title = 'Forums' }
+  }, [sub.data])
 
   if (!s) return <Page><p className="empty">No subreddit given.</p></Page>
   if (sub.isError) return <Page><RateLimitNotice error={sub.error} /></Page>

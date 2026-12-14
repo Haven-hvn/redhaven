@@ -119,6 +119,10 @@ function Submission({ root, sr, clock, onDeleted }: { root: import('@fairhaven/b
   const media = root.payload?.media
   const sealedLen = root.payload && 'sealed' in root.payload.text ? Math.floor((root.payload.text.sealed.length * 3) / 4) : 256
   const [delError, setDelError] = useState<string | null>(null)
+  useEffect(() => {
+    document.title = `${root.subject} — Forums`
+    return () => { document.title = 'Forums' }
+  }, [root.subject])
   // Two-step confirm (native confirm() is blocked in the desktop sandbox).
   const [confirmDel, setConfirmDel] = useState(false)
   useEffect(() => {
