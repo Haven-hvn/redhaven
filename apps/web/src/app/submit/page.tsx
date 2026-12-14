@@ -188,9 +188,15 @@ function Submit() {
             <span className={`hint${textBytes > TEXT_MAX_BYTES ? ' over' : ''}`}>{textBytes}/{TEXT_MAX_BYTES} bytes</span>
             <span className="seal-toggle"><input type="checkbox" checked={doSealText} onChange={(e) => setSealText(e.target.checked)} disabled={!!stage} /> lock text (members only)</span>
           </label>
-          <label>
-            <span className="label">media <span className="muted">(optional, up to {formatBytes(MEDIA_LIMIT_BYTES)} — stored online, paid from your wallet)</span></span>
-            <input type="file" onChange={(e) => setFile(e.target.files?.[0])} disabled={!!stage} accept="image/*,video/*,audio/*,application/pdf,text/plain,text/markdown,.cbz,.cbr" />
+          <label
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault()
+              if (!stage) setFile(e.dataTransfer.files?.[0])
+            }}
+          >
+            <span className="label">media <span className="muted">(optional, up to {formatBytes(MEDIA_LIMIT_BYTES)} — stored online, paid from your wallet; or drop a file here)</span></span>
+            <input type="file" aria-label="Attach media (or drop a file here)" onChange={(e) => setFile(e.target.files?.[0])} disabled={!!stage} accept="image/*,video/*,audio/*,application/pdf,text/plain,text/markdown,.cbz,.cbr" />
             {file && !fileOk && <span className="hint over">file is over the limit</span>}
             {file && !mimeKnown && <span className="hint">unknown type — saved as a file you download, not play</span>}
             <span className="seal-toggle"><input type="checkbox" checked={doSealMedia} onChange={(e) => setSealMedia(e.target.checked)} disabled={!!stage || !file} /> lock media (members only)</span>
