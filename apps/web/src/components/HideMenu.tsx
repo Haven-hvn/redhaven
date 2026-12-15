@@ -24,7 +24,12 @@ export function HideMenu({ owner, gate }: { owner: string; gate: BoardGate }) {
   if (address && address.toLowerCase() === owner.toLowerCase()) return null
   if (muted) return null
   return (
-    <li className="hide-menu">
+    <li
+      className="hide-menu"
+      onKeyDown={(e) => {
+        if (e.key === 'Tab') setOpen(false)
+      }}
+    >
       <a href="#" onClick={(e) => { e.preventDefault(); setOpen(!open) }}>hide ▾</a>
       {open && (
         <span className="menu">
