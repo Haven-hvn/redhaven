@@ -1,6 +1,11 @@
 /* redhaven — the 2008–2010 reddit frame, hand-recreated. Hex values from the era's stylesheet;
    sprite images replaced by CSS triangles. Only motion: the frost shimmer while opening. */
 
+/* No UA blue tap flash on touch devices. */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 :root {
   --header-bg: #cee3f8;
   --header-border: #5f99cf;
