@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAccount } from 'wagmi'
 import { describeHidden, sameGate, type BoardGate, type HiddenReason } from '@fairhaven/board-core'
 import { useFilters } from '@/store/filters'
@@ -10,6 +10,15 @@ import { shortAddress } from '@/lib/format'
 export function HideMenu({ owner, gate }: { owner: string; gate: BoardGate }) {
   const { address } = useAccount()
   const [open, setOpen] = useState(false)
+  // Escape closes the menu (it has no other dismiss path while tabbing).
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
   const mute = useFilters((s) => s.muteAddress)
   const muted = useFilters((s) => s.filters.addresses.includes(owner.toLowerCase()))
   if (address && address.toLowerCase() === owner.toLowerCase()) return null
