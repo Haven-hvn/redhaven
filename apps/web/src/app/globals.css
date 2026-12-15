@@ -27,6 +27,20 @@ html {
   border: 2px solid #f0f0f0;
 }
 
+::selection {
+  background: var(--link);
+  color: #fff;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
 :root {
   --header-bg: #cee3f8;
   --header-border: #5f99cf;
