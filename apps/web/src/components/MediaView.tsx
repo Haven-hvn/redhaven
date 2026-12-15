@@ -114,7 +114,11 @@ export function MediaView({ thread, media }: { thread: ThreadRecord; media: Medi
 function Opened({ media, kind, name, size }: { media: OpenedMedia; kind: ReturnType<typeof mediaKind>; name?: string; size: number }) {
   switch (kind) {
     case 'image':
-      return <img className="media-img" src={media.url} alt={name ?? 'image'} loading="lazy" decoding="async" />
+      return (
+        <a href={media.url} target="_blank" rel="noreferrer noopener" aria-label={`Open full-size image${name ? `: ${name}` : ''}`}>
+          <img className="media-img" src={media.url} alt={name ?? 'image'} loading="lazy" decoding="async" />
+        </a>
+      )
     case 'video':
       return <video className="media-video" src={media.url} controls preload="metadata" />
     case 'audio':
