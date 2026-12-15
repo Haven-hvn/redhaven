@@ -98,7 +98,7 @@ function Create() {
             </label>
             <label>
               <span className="label">token contract</span>
-              <input value={token} onChange={(e) => setToken(e.target.value.trim())} placeholder="0x…" disabled={!!stage} required />
+              <input value={token} onChange={(e) => setToken(e.target.value.trim())} placeholder="0x…" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={!!stage} required />
             </label>
             <label>
               <span className="label">minimum balance</span>
