@@ -199,6 +199,11 @@ h3 { font-size: 13px; margin: 10px 0 2px; }
 .frost.shimmer { animation: shimmer 1.4s linear infinite; background-size: 100% 22px; }
 @keyframes shimmer { from { background-position: 0 0; } to { background-position: 0 22px; } }
 .frost:focus-visible { outline: 2px solid var(--link); }
+
+/* Global keyboard focus ring (Fairhaven parity): everything else —
+   links, buttons, inputs — previously fell back to UA-default outlines
+   that clash with the theme. */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 .frost-caption { font-size: 11px; color: #555; margin-top: 2px; }
 
 /* media */
