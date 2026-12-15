@@ -6,6 +6,27 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c6c6c6 #f0f0f0;
+}
+*::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+*::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+*::-webkit-scrollbar-thumb {
+  background: #c6c6c6;
+  border: 2px solid #f0f0f0;
+}
+
 :root {
   --header-bg: #cee3f8;
   --header-border: #5f99cf;
